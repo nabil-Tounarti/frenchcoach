@@ -1,0 +1,177 @@
+<app-page-header
+  eyebrow="Fluence 4/3/2"
+  title="Parler sans filet"
+  [subtitle]="data()?.themeTitle ? 'Thème : ' + data()!.themeTitle : 'Trois passages, de moins en moins de temps, de plus en plus de fluidité.'"
+>
+  @if (data(); as d) {
+    @if (d.bestWpm) {
+      <span class="chip chip-green"><app-icon name="volume" [size]="14" /> record {{ d.bestWpm }} mots/min</span>
+    }
+    <span class="chip chip-bleu"><app-icon name="clock" [size]="14" /> {{ d.wordCount }} mots</span>
+  }
+</app-page-header>
+
+@if (loading()) {
+  <div class="layout">
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 26px; width: 55%"></div>
+      <div class="skeleton" style="height: 14px; width: 100%; margin-top: 24px"></div>
+      <div class="skeleton" style="height: 14px; width: 100%; margin-top: 10px"></div>
+      <div class="skeleton" style="height: 14px; width: 92%; margin-top: 10px"></div>
+      <div class="skeleton" style="height: 14px; width: 96%; margin-top: 10px"></div>
+    </div>
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 220px; width: 220px; border-radius: 50%; margin: auto"></div>
+    </div>
+  </div>
+} @else if (data(); as d) {
+  <div class="layout fade-up">
+    <section class="card text-card">
+      <div class="text-head">
+        <div>
+          <p class="eyebrow">Texte du jour</p>
+          <h2>{{ d.title }}</h2>
+          <p class="meta">{{ d.wordCount }} mots · environ {{ readingMinutes() }} min de lecture · {{ d.attempts.length }}/3 passages</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="hideText.set(!hideText())">
+          <app-icon [name]="hideText() ? 'eye' : 'eye-off'" [size]="15" />
+          {{ hideText() ? 'Afficher' : 'Masquer' }}
+        </button>
+      </div>
+
+      <div class="text-body" [class.hidden-text]="hideText()">
+        @for (paragraph of paragraphs(); track $index) {
+          <p>{{ paragraph }}</p>
+        }
+        @if (hideText()) {
+          <button class="reveal" type="button" (click)="hideText.set(false)">
+            <app-icon name="eye" [size]="16" /> Afficher le texte
+          </button>
+        }
+      </div>
+
+      <div class="tips">
+        <div class="tip">
+          <span>1</span>
+          <p><strong>4 minutes.</strong> Lis posément, en articulant. Repère les groupes de sens.</p>
+        </div>
+        <div class="tip">
+          <span>2</span>
+          <p><strong>3 minutes.</strong> Même texte, un peu plus vite. Garde les pauses essentielles.</p>
+        </div>
+        <div class="tip">
+          <span>3</span>
+          <p><strong>2 minutes.</strong> Restitue l'essentiel sans lire. La fluidité prime sur l'exactitude.</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="practice">
+      <div class="card timer-card">
+        <div class="round-tabs">
+          @for (round of d.rounds; track round.round) {
+            <button
+              type="button"
+              [class.active]="selectedRound() === round.round"
+              [class.done]="attemptedRounds().has(round.round)"
+              [disabled]="running()"
+              (click)="selectRound(round)"
+            >
+              <span>{{ round.round }}</span>
+              {{ round.label }}
+              @if (attemptedRounds().has(round.round)) {
+                <app-icon name="check" [size]="12" />
+              }
+            </button>
+          }
+        </div>
+
+        <div class="timer-ring">
+          <svg viewBox="0 0 200 200">
+            <circle class="track" cx="100" cy="100" r="88" fill="none" stroke-width="10" />
+            <circle
+              class="value"
+              cx="100"
+              cy="100"
+              r="88"
+              fill="none"
+              stroke-width="10"
+              stroke-linecap="round"
+              [attr.stroke-dasharray]="circumference"
+              [attr.stroke-dashoffset]="dashOffset()"
+              transform="rotate(-90 100 100)"
+            />
+          </svg>
+          <div class="timer-center">
+            <strong>{{ timeLabel() }}</strong>
+            <span>{{ running() ? 'en cours' : elapsed() > 0 ? 'en pause' : 'prêt' }}</span>
+          </div>
+        </div>
+
+        <div class="timer-actions">
+          <button class="btn btn-primary" type="button" (click)="toggleTimer()">
+            <app-icon [name]="running() ? 'pause' : 'play'" [size]="15" />
+            {{ running() ? 'Pause' : elapsed() > 0 ? 'Reprendre' : 'Démarrer' }}
+          </button>
+          <button class="btn btn-ghost btn-icon" type="button" (click)="resetTimer()" aria-label="Réinitialiser">
+            <app-icon name="refresh" [size]="16" />
+          </button>
+        </div>
+        <p class="hint timer-hint">Chrono réel : {{ elapsed() }} s. Le temps imparti n'est qu'un guide.</p>
+      </div>
+
+      <div class="card card-pad submit-card">
+        <h3 class="section-title">Valider le passage</h3>
+        <div class="field">
+          <label for="spoken">Mots prononcés</label>
+          <input
+            id="spoken"
+            class="input"
+            type="number"
+            min="1"
+            placeholder="ex. 280"
+            [value]="spokenWords() ?? ''"
+            (input)="onWordsInput($event)"
+          />
+        </div>
+        <div class="estimate">
+          <span>Débit estimé</span>
+          <strong>{{ estimatedWpm() }} <small>mots/min</small></strong>
+        </div>
+        <button class="btn btn-primary btn-block" type="button" [disabled]="!canSubmit()" (click)="submit()">
+          @if (submitting()) {
+            <app-icon name="refresh" [size]="15" class="spin" /> Enregistrement…
+          } @else {
+            <app-icon name="check" [size]="15" /> Enregistrer le passage {{ selectedRound() }}
+          }
+        </button>
+      </div>
+
+      <div class="card history">
+        <h3 class="section-title">Historique du jour</h3>
+        @if (d.attempts.length === 0) {
+          <div class="empty">
+            <div class="empty-icon"><app-icon name="mic" [size]="22" /></div>
+            <strong>Aucun passage</strong>
+            <p class="small">Lance le chrono et enregistre ton premier essai.</p>
+          </div>
+        } @else {
+          <ul class="attempts">
+            @for (attempt of d.attempts; track attempt.id) {
+              <li>
+                <span class="round-pill">{{ attempt.round }}′</span>
+                <div class="attempt-main">
+                  <strong>{{ attempt.wpm }} mots/min</strong>
+                  <span>{{ attempt.wordCountSpoken }} mots en {{ attempt.durationSeconds }} s · {{ bestOf(attempt) }}</span>
+                </div>
+                @if (attempt.wpm === d.bestWpm) {
+                  <span class="best"><app-icon name="spark" [size]="12" /> record</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </aside>
+  </div>
+}

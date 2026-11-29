@@ -1,0 +1,44 @@
+# ---------------------------------------------------------------------------
+# French Coach
+# ---------------------------------------------------------------------------
+
+# Build outputs
+backend/target/
+frontend/dist/
+frontend/.angular/
+
+# Dependencies
+frontend/node_modules/
+node_modules/
+
+# Local database (H2)
+backend/data/
+data/
+*.mv.db
+*.trace.db
+*.lock.db
+
+# Logs & temp
+*.log
+logs/
+npm-debug.log*
+yarn-error.log*
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+application-local.yml
+application-secret.yml
+
+# Test / coverage
+coverage/
+.nyc_output/

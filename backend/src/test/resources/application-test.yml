@@ -1,0 +1,27 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:frenchcoach-test;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+llm:
+  base-url: https://example.invalid/v1
+  api-key: ""
+  model:
+    fast: test-fast
+    quality: test-quality
+  timeout-seconds: 2
+
+app:
+  timezone: Europe/Paris
+  cors-origins: http://localhost:4200
+  news:
+    feeds: []
+
+logging:
+  level:
+    com.frenchcoach: WARN

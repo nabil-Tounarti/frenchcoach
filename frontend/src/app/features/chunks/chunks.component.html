@@ -1,0 +1,104 @@
+<app-page-header
+  eyebrow="Chunks du jour"
+  title="Parler par blocs"
+  [subtitle]="data()?.themeTitle ? 'Douze expressions prêtes à l\'emploi sur : ' + data()!.themeTitle : 'Douze expressions idiomatiques, classées par registre, à réutiliser telles quelles.'"
+>
+  @if (data(); as d) {
+    <span class="chip chip-bleu"><app-icon name="layers" [size]="14" /> {{ counts().total }} chunks</span>
+    <span class="chip chip-green"><app-icon name="cards" [size]="14" /> {{ added().size }} dans Anki</span>
+  }
+</app-page-header>
+
+<div class="filters">
+  @for (item of filters; track item.code) {
+    <button
+      type="button"
+      class="filter"
+      [class.active]="filter() === item.code"
+      (click)="setFilter(item.code)"
+    >
+      {{ item.label }}
+      @if (item.code === 'ALL') {
+        <span>{{ counts().total }}</span>
+      } @else if (item.code === 'ARGOT') {
+        <span>{{ counts().argot }}</span>
+      } @else if (item.code === 'NEUTRE') {
+        <span>{{ counts().neutre }}</span>
+      } @else {
+        <span>{{ counts().soutenu }}</span>
+      }
+    </button>
+  }
+</div>
+
+@if (loading()) {
+  <div class="grid">
+    @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <div class="card card-pad">
+        <div class="skeleton" style="height: 12px; width: 60px"></div>
+        <div class="skeleton" style="height: 22px; width: 85%; margin-top: 14px"></div>
+        <div class="skeleton" style="height: 12px; width: 100%; margin-top: 14px"></div>
+        <div class="skeleton" style="height: 12px; width: 70%; margin-top: 8px"></div>
+      </div>
+    }
+  </div>
+} @else {
+  <div class="grid fade-up">
+    @for (chunk of chunks(); track chunk.index) {
+      <article class="chunk card" [class.saved]="isAdded(chunk)">
+        <header class="chunk-head">
+          <app-register-badge [code]="chunk.register" />
+          <span class="num">#{{ chunk.index + 1 }}</span>
+        </header>
+        <h2>{{ chunk.text }}</h2>
+        <p class="meaning">{{ chunk.meaning }}</p>
+        <blockquote>{{ chunk.example }}</blockquote>
+        <footer class="chunk-foot">
+          <button class="btn btn-ghost btn-sm" type="button" (click)="copy(chunk)">
+            <app-icon name="eye" [size]="14" /> Copier
+          </button>
+          @if (isAdded(chunk)) {
+            <span class="added"><app-icon name="check" [size]="14" /> Dans Anki</span>
+          } @else {
+            <button
+              class="btn btn-sm"
+              type="button"
+              [disabled]="isPending(chunk)"
+              (click)="addToAnki(chunk)"
+            >
+              @if (isPending(chunk)) {
+                <app-icon name="refresh" [size]="14" class="spin" /> Ajout…
+              } @else {
+                <app-icon name="plus" [size]="14" /> Anki
+              }
+            </button>
+          }
+        </footer>
+      </article>
+    } @empty {
+      <div class="card card-pad empty">
+        <div class="empty-icon"><app-icon name="layers" [size]="22" /></div>
+        <strong>Aucun chunk dans ce registre</strong>
+        <p class="small">Change de filtre pour voir les autres registres.</p>
+      </div>
+    }
+  </div>
+
+  <section class="tip-card card card-pad">
+    <h3 class="section-title"><app-icon name="spark" [size]="18" /> Comment apprendre un chunk</h3>
+    <div class="tip-grid">
+      <div>
+        <span>1</span>
+        <p><strong>Répète à voix haute.</strong> Un chunk s'acquiert par la bouche, pas seulement par les yeux.</p>
+      </div>
+      <div>
+        <span>2</span>
+        <p><strong>Change un mot.</strong> Garde la structure, remplace le contenu pour te l'approprier.</p>
+      </div>
+      <div>
+        <span>3</span>
+        <p><strong>Réutilise-le.</strong> Place-le dans le chat ou dans ton texte du jour, puis révise-le dans Anki.</p>
+      </div>
+    </div>
+  </section>
+}

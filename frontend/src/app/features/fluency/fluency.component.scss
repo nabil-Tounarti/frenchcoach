@@ -1,0 +1,385 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 20px;
+  align-items: start;
+}
+
+.text-card {
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.text-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+
+.text-head h2 {
+  font-size: clamp(24px, 2.8vw, 32px);
+  margin: 6px 0 6px;
+}
+
+.meta {
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.text-body {
+  position: relative;
+  transition: filter 0.25s ease, opacity 0.25s ease;
+}
+
+.text-body p {
+  font-family: var(--font-display);
+  font-size: clamp(16.5px, 1.35vw, 18px);
+  line-height: 1.78;
+  color: var(--ink-soft);
+  margin-bottom: 18px;
+  text-align: justify;
+  hyphens: auto;
+}
+
+.text-body p:first-child::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.82;
+  padding: 6px 9px 0 0;
+  color: var(--bleu);
+  font-weight: 600;
+}
+
+.text-body.hidden-text p {
+  filter: blur(6px);
+  opacity: 0.45;
+  user-select: none;
+}
+
+.reveal {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 44px;
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.tips {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+.tip {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.tip span {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--bleu-soft);
+  color: var(--bleu);
+  font-size: 10.5px;
+  font-weight: 700;
+  margin-top: 1px;
+}
+
+.tip p {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tip strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.practice {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 20px;
+}
+
+.timer-card {
+  padding: 18px;
+}
+
+.round-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.round-tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.round-tabs button span {
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.round-tabs button.active {
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--bleu);
+}
+
+.round-tabs button.done span {
+  color: var(--green);
+}
+
+.round-tabs button:disabled {
+  cursor: default;
+}
+
+.timer-ring {
+  position: relative;
+  width: min(210px, 70%);
+  margin: 22px auto 16px;
+}
+
+.timer-ring svg {
+  width: 100%;
+  display: block;
+  transform: rotate(0deg);
+}
+
+.timer-ring .track {
+  stroke: var(--line);
+}
+
+.timer-ring .value {
+  stroke: var(--rouge);
+  transition: stroke-dashoffset 0.9s linear;
+}
+
+.timer-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-center strong {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.timer-center span {
+  margin-top: 6px;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.timer-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+.timer-actions .btn-primary {
+  flex: 1;
+}
+
+.timer-hint {
+  text-align: center;
+  margin-top: 12px;
+}
+
+.submit-card .field {
+  margin-bottom: 12px;
+}
+
+.estimate {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+
+.estimate span {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.estimate strong {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--bleu);
+}
+
+.estimate small {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.history {
+  padding: 18px;
+}
+
+.attempts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.attempts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.attempts li:first-child {
+  border-top: 0;
+}
+
+.round-pill {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--rouge-soft);
+  color: var(--rouge-deep);
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.attempt-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.attempt-main strong {
+  font-size: 12.5px;
+}
+
+.attempt-main span {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.best {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1040px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .practice {
+    position: static;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .timer-card {
+    grid-row: span 2;
+  }
+
+  .history {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 720px) {
+  .practice {
+    grid-template-columns: 1fr;
+  }
+
+  .timer-card,
+  .history {
+    grid-row: auto;
+    grid-column: auto;
+  }
+
+  .tips {
+    grid-template-columns: 1fr;
+  }
+}

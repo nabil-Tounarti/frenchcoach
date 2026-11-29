@@ -1,0 +1,143 @@
+<app-page-header
+  eyebrow="Aujourd'hui"
+  [title]="greeting()"
+  [subtitle]="data()?.weekday ?? 'Chargement de ta journée…'"
+>
+  @if (data(); as today) {
+    <span class="chip chip-rouge"><app-icon name="flame" [size]="14" /> {{ today.streak }} j</span>
+    <a class="chip chip-bleu" routerLink="/anki">
+      <app-icon name="cards" [size]="14" />
+      {{ today.anki.due }} à réviser
+    </a>
+  }
+</app-page-header>
+
+@if (loading()) {
+  <div class="hero card card-pad">
+    <div class="skeleton" style="height: 14px; width: 180px"></div>
+    <div class="skeleton" style="height: 34px; width: 70%; margin-top: 16px"></div>
+    <div class="skeleton" style="height: 16px; width: 100%; margin-top: 16px"></div>
+    <div class="skeleton" style="height: 16px; width: 88%; margin-top: 8px"></div>
+  </div>
+  <div class="module-grid" style="margin-top: 20px">
+    @for (n of [1, 2, 3, 4, 5, 6]; track n) {
+      <div class="card card-pad">
+        <div class="skeleton" style="height: 46px; width: 46px; border-radius: 13px"></div>
+        <div class="skeleton" style="height: 13px; width: 60%; margin-top: 14px"></div>
+        <div class="skeleton" style="height: 11px; width: 40%; margin-top: 8px"></div>
+      </div>
+    }
+  </div>
+} @else if (data(); as today) {
+  <section class="hero card fade-up">
+    <div class="hero-main">
+      <p class="eyebrow">Thème de la semaine · {{ today.theme.weekKey }}</p>
+      <h2>{{ today.theme.title }}</h2>
+      <p class="summary">{{ today.theme.summary }}</p>
+      <div class="chips">
+        @for (keyword of today.theme.keywords; track keyword) {
+          <span class="chip">{{ keyword }}</span>
+        }
+      </div>
+      <div class="hero-actions">
+        @if (nextItem(); as next) {
+          <a class="btn btn-primary" [routerLink]="next.route">
+            Continuer · {{ next.label }}
+            <app-icon name="arrow" [size]="16" />
+          </a>
+        }
+        <button class="btn btn-ghost" type="button" [disabled]="regenerating()" (click)="regenerate()">
+          @if (regenerating()) {
+            <app-icon name="refresh" [size]="15" class="spin" />
+            Génération…
+          } @else {
+            <app-icon name="refresh" [size]="15" />
+            {{ confirmRegenerate() ? 'Confirmer ?' : 'Régénérer le thème' }}
+          }
+        </button>
+      </div>
+    </div>
+
+    <aside class="hero-side">
+      <app-score-ring [value]="percent()" [size]="136" [stroke]="9" label="du jour" />
+      <p class="hero-side-label">{{ today.completed }} / {{ today.total }} objectifs remplis</p>
+      <div class="hero-stats">
+        <div>
+          <strong>{{ today.anki.total }}</strong>
+          <span>cartes</span>
+        </div>
+        <div>
+          <strong>{{ today.anki.reviewedToday }}</strong>
+          <span>révisées</span>
+        </div>
+        <div>
+          <strong>{{ today.anki.retentionRate }}%</strong>
+          <span>rétention</span>
+        </div>
+      </div>
+      <p class="hint">{{ today.theme.generatedByLlm ? 'Thème généré à partir des actualités.' : 'Thème de secours (LLM non configuré).' }}</p>
+    </aside>
+  </section>
+
+  <section class="modules fade-up" style="animation-delay: 60ms">
+    <div class="section-head">
+      <h3 class="section-title">Ton programme du jour</h3>
+      <span class="muted small">{{ today.total - today.completed }} à terminer</span>
+    </div>
+
+    <div class="module-grid">
+      @for (item of today.progress; track item.key) {
+        <a class="module card" [class.done]="item.done" [routerLink]="item.route">
+          <div class="module-top">
+            <span class="module-icon" [class]="item.key">
+              <app-icon [name]="moduleIcon(item.key)" [size]="20" />
+            </span>
+            @if (item.done) {
+              <span class="done-badge"><app-icon name="check" [size]="13" /> fait</span>
+            } @else {
+              <span class="percent">{{ item.percent }}%</span>
+            }
+          </div>
+          <strong>{{ item.label }}</strong>
+          <p>{{ item.detail }}</p>
+          <div class="bar" [class.green]="item.done"><span [style.width.%]="item.percent"></span></div>
+        </a>
+      }
+    </div>
+  </section>
+
+  <div class="bottom-grid fade-up" style="animation-delay: 120ms">
+    <section class="card card-pad articles">
+      <div class="between">
+        <h3 class="section-title"><app-icon name="book" [size]="18" /> À lire cette semaine</h3>
+        <span class="tag">{{ today.theme.articles.length }} articles</span>
+      </div>
+      <div class="article-list">
+        @for (article of today.theme.articles; track article.title) {
+          <a class="article" [href]="article.url" target="_blank" rel="noopener noreferrer">
+            <div class="article-head">
+              <span class="source">{{ article.source }}</span>
+              <app-icon name="arrow" [size]="14" />
+            </div>
+            <strong>{{ article.title }}</strong>
+            <p>{{ article.summary }}</p>
+          </a>
+        }
+      </div>
+    </section>
+
+    <section class="card card-pad headlines">
+      <h3 class="section-title"><app-icon name="spark" [size]="18" /> À la une</h3>
+      @if (today.theme.headlines.length) {
+        <ol>
+          @for (headline of today.theme.headlines; track headline) {
+            <li>{{ headline }}</li>
+          }
+        </ol>
+        <p class="hint">Titres réels récupérés via les flux RSS du Monde.</p>
+      } @else {
+        <p class="muted small">Les flux d'actualité ne sont pas accessibles pour le moment. Le thème reste disponible.</p>
+      }
+    </section>
+  </div>
+}

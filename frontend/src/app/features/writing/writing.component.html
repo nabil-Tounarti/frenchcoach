@@ -1,0 +1,180 @@
+<app-page-header
+  eyebrow="Écriture du jour"
+  title="Poser sa pensée"
+  [subtitle]="data()?.prompt ? data()!.prompt!.title : 'Un sujet par jour, une correction détaillée, des cartes pour retenir.'"
+>
+  @if (data()?.prompt; as prompt) {
+    <span class="chip chip-gold"><app-icon name="target" [size]="14" /> {{ targetLabel() }}</span>
+    <span class="chip" [class.chip-green]="data()!.completed">
+      <app-icon name="check" [size]="14" /> {{ data()!.submissions.length }} version(s)
+    </span>
+  }
+</app-page-header>
+
+@if (loading()) {
+  <div class="layout">
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 24px; width: 60%"></div>
+      <div class="skeleton" style="height: 14px; width: 100%; margin-top: 18px"></div>
+      <div class="skeleton" style="height: 14px; width: 85%; margin-top: 9px"></div>
+      <div class="skeleton" style="height: 220px; width: 100%; margin-top: 22px"></div>
+    </div>
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 120px; width: 120px; border-radius: 50%; margin: auto"></div>
+    </div>
+  </div>
+} @else if (data(); as d) {
+  <div class="layout fade-up">
+    <section class="card card-pad editor">
+      <div class="prompt-head">
+        <p class="eyebrow">Sujet · {{ d.prompt.themeTitle }}</p>
+        <h2>{{ d.prompt.title }}</h2>
+        <p class="prompt-text">{{ d.prompt.prompt }}</p>
+        @if (d.prompt.tips.length) {
+          <ul class="tips">
+            @for (tip of d.prompt.tips; track tip) {
+              <li><app-icon name="check" [size]="13" /> {{ tip }}</li>
+            }
+          </ul>
+        }
+      </div>
+
+      <div class="field">
+        <div class="between">
+          <label for="writing">Ta réponse</label>
+          <span class="counter" [class.ok]="inRange()">
+            {{ wordCount() }} / {{ d.prompt.maxWords }} mots
+          </span>
+        </div>
+        <textarea
+          id="writing"
+          class="textarea writing-area"
+          [placeholder]="'Écris entre ' + d.prompt.minWords + ' et ' + d.prompt.maxWords + ' mots…'"
+          [value]="text()"
+          (input)="onInput($event)"
+        ></textarea>
+        <div class="bar" [class.green]="inRange()"><span [style.width.%]="progressPercent()"></span></div>
+      </div>
+
+      <div class="editor-foot">
+        <p class="hint">
+          @if (wordCount() === 0) {
+            Prends le temps de structurer : introduction, deux arguments, conclusion.
+          } @else if (!inRange()) {
+            Encore un effort : vise {{ d.prompt.minWords }} à {{ d.prompt.maxWords }} mots.
+          } @else {
+            Longueur idéale. Relis-toi avant d'envoyer.
+          }
+        </p>
+        <button class="btn btn-primary" type="button" [disabled]="!canSubmit()" (click)="submit()">
+          @if (submitting()) {
+            <app-icon name="refresh" [size]="15" class="spin" /> Correction…
+          } @else {
+            <app-icon name="spark" [size]="15" /> Corriger mon texte
+          }
+        </button>
+      </div>
+    </section>
+
+    <aside class="side">
+      @if (selectedSubmission(); as submission) {
+        <div class="card feedback-card">
+          <div class="feedback-head">
+            <app-score-ring
+              [value]="submission.feedback.score"
+              [size]="104"
+              [stroke]="8"
+              label="score"
+              [suffix]="''"
+              [tone]="scoreTone(submission.feedback.score)"
+            />
+            <div>
+              <p class="eyebrow">Version {{ submission.attemptNumber }}</p>
+              <p class="summary">{{ submission.feedback.summary }}</p>
+            </div>
+          </div>
+
+          @if (submission.feedback.strengths.length) {
+            <div class="block">
+              <h3 class="section-title"><app-icon name="check" [size]="16" /> Points forts</h3>
+              <ul class="strengths">
+                @for (strength of submission.feedback.strengths; track strength) {
+                  <li>{{ strength }}</li>
+                }
+              </ul>
+            </div>
+          }
+
+          @if (submission.feedback.improvements.length) {
+            <div class="block">
+              <h3 class="section-title"><app-icon name="target" [size]="16" /> À améliorer</h3>
+              <div class="improvements">
+                @for (item of submission.feedback.improvements; track $index) {
+                  <div class="improvement">
+                    <strong>{{ item.issue }}</strong>
+                    <p>{{ item.suggestion }}</p>
+                    @if (item.example) {
+                      <em>{{ item.example }}</em>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          @if (submission.feedback.correctedText) {
+            <details class="block corrected">
+              <summary><app-icon name="eye" [size]="15" /> Voir le texte corrigé</summary>
+              <p>{{ submission.feedback.correctedText }}</p>
+            </details>
+          }
+
+          @if (submission.feedback.vocabulary.length) {
+            <div class="block">
+              <h3 class="section-title"><app-icon name="book" [size]="16" /> Vocabulaire</h3>
+              <div class="vocab-list">
+                @for (item of submission.feedback.vocabulary; track item.term) {
+                  <div class="vocab-row">
+                    <strong>{{ item.term }}</strong>
+                    <span>{{ item.translation }}</span>
+                    <em>{{ item.example }}</em>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="card card-pad">
+          <div class="empty">
+            <div class="empty-icon"><app-icon name="pen" [size]="22" /></div>
+            <strong>Pas encore de correction</strong>
+            <p class="small">Écris ton premier texte : tu recevras un score, des corrections et du vocabulaire à réviser.</p>
+          </div>
+        </div>
+      }
+
+      @if (d.submissions.length) {
+        <div class="card history">
+          <h3 class="section-title">Tes versions</h3>
+          <ul>
+            @for (submission of d.submissions; track submission.id) {
+              <li>
+                <button
+                  type="button"
+                  [class.active]="selectedSubmission()?.id === submission.id"
+                  (click)="select(submission)"
+                >
+                  <span class="v">v{{ submission.attemptNumber }}</span>
+                  <span class="words">{{ submission.wordCount }} mots</span>
+                  <span class="score">{{ submission.feedback.score }}/100</span>
+                  <span class="time">{{ timeOf(submission) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </aside>
+  </div>
+}

@@ -1,0 +1,250 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+.exercise {
+  padding: clamp(22px, 3vw, 32px);
+}
+
+.base-text {
+  margin: 12px 0 22px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(150deg, var(--surface-2), #f8f2e6);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--rouge);
+  font-family: var(--font-display);
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.register-picker {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.register-option {
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 13px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+}
+
+.register-option:hover:not(:disabled) {
+  border-color: var(--ink-soft);
+  transform: translateY(-1px);
+}
+
+.register-option.active {
+  border-color: var(--bleu);
+  background: var(--bleu-soft);
+  box-shadow: 0 0 0 1px var(--bleu) inset;
+}
+
+.register-option.done:not(.active) {
+  background: #f6fbf8;
+  border-color: #cbe4d7;
+}
+
+.option-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.done-icon {
+  color: var(--green);
+}
+
+.register-option strong {
+  display: block;
+  font-size: 13.5px;
+  margin-bottom: 3px;
+}
+
+.register-option p {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.counter {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.exercise-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.exercise-foot .hint {
+  max-width: 46ch;
+  line-height: 1.45;
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  position: sticky;
+  top: 20px;
+}
+
+.feedback-card {
+  padding: 20px;
+}
+
+.feedback-head {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+.feedback-text {
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-top: 7px;
+}
+
+.block {
+  margin-top: 16px;
+}
+
+.block .section-title {
+  font-size: 14px;
+  margin-bottom: 9px;
+}
+
+.correction {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--rouge-soft);
+  border: 1px solid #f2d6d2;
+  margin-bottom: 7px;
+}
+
+.diff {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.wrong {
+  text-decoration: line-through;
+  color: var(--rouge-deep);
+  font-size: 12.5px;
+}
+
+.right {
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.correction p {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.model {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--green-soft);
+  border: 1px solid #cbe4d7;
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  white-space: pre-wrap;
+}
+
+.history {
+  padding: 16px 18px;
+}
+
+.history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.history button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.history button:hover {
+  background: var(--surface-2);
+}
+
+.history button.active {
+  background: var(--bleu-soft);
+  border-color: #d3dcf5;
+}
+
+.history .score {
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.history .time {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 1100px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .side {
+    position: static;
+  }
+}
+
+@media (max-width: 640px) {
+  .register-picker {
+    grid-template-columns: 1fr;
+  }
+}

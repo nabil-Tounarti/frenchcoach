@@ -1,0 +1,150 @@
+<app-page-header
+  eyebrow="Registres"
+  title="Changer de ton"
+  [subtitle]="data()?.exercise?.themeTitle ? 'Même idée, trois niveaux de langue. Thème : ' + data()!.exercise.themeTitle : 'Dis la même chose en argot, en neutre et en soutenu.'"
+>
+  @if (data(); as d) {
+    <span class="chip chip-green"><app-icon name="check" [size]="14" /> {{ d.completedRegisters.length }}/3 registres</span>
+  }
+</app-page-header>
+
+@if (loading()) {
+  <div class="layout">
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 22px; width: 50%"></div>
+      <div class="skeleton" style="height: 90px; width: 100%; margin-top: 18px"></div>
+      <div class="skeleton" style="height: 200px; width: 100%; margin-top: 22px"></div>
+    </div>
+    <div class="card card-pad">
+      <div class="skeleton" style="height: 120px; width: 120px; border-radius: 50%; margin: auto"></div>
+    </div>
+  </div>
+} @else if (data(); as d) {
+  <div class="layout fade-up">
+    <section class="card card-pad exercise">
+      <p class="eyebrow">Point de départ · {{ d.exercise.focus }}</p>
+      <blockquote class="base-text">{{ d.exercise.baseText }}</blockquote>
+
+      <div class="register-picker">
+        @for (option of d.exercise.options; track option.code) {
+          <button
+            type="button"
+            class="register-option"
+            [class.active]="selectedRegister() === option.code"
+            [class.done]="isDone(option.code)"
+            [disabled]="submitting()"
+            (click)="pick(option.code)"
+          >
+            <div class="option-top">
+              <app-register-badge [code]="option.code" />
+              @if (isDone(option.code)) {
+                <app-icon name="check" [size]="14" class="done-icon" />
+              }
+            </div>
+            <strong>{{ option.label }}</strong>
+            <p>{{ option.description }}</p>
+          </button>
+        }
+      </div>
+
+      <div class="field">
+        <div class="between">
+          <label for="register-text">Ta version {{ labelOf(selectedRegister()) }}</label>
+          <span class="counter">{{ wordCount() }} mots</span>
+        </div>
+        <textarea
+          id="register-text"
+          class="textarea"
+          rows="6"
+          placeholder="Réécris le texte dans le registre choisi…"
+          [value]="text()"
+          (input)="onInput($event)"
+        ></textarea>
+      </div>
+
+      <div class="exercise-foot">
+        <p class="hint">Vise au moins 10 mots. Le sens doit rester identique, seul le niveau de langue change.</p>
+        <button class="btn btn-primary" type="button" [disabled]="!canSubmit()" (click)="submit()">
+          @if (submitting()) {
+            <app-icon name="refresh" [size]="15" class="spin" /> Correction…
+          } @else {
+            <app-icon name="spark" [size]="15" /> Corriger
+          }
+        </button>
+      </div>
+    </section>
+
+    <aside class="side">
+      @if (selectedAttempt(); as attempt) {
+        <div class="card feedback-card">
+          <div class="feedback-head">
+            <app-score-ring
+              [value]="attempt.feedback.score"
+              [size]="96"
+              [stroke]="8"
+              label="score"
+              [suffix]="''"
+              [tone]="scoreTone(attempt.feedback.score)"
+            />
+            <div>
+              <app-register-badge [code]="attempt.register" />
+              <p class="feedback-text">{{ attempt.feedback.feedback }}</p>
+            </div>
+          </div>
+
+          @if (attempt.feedback.corrections.length) {
+            <div class="block">
+              <h3 class="section-title"><app-icon name="pen" [size]="15" /> Corrections</h3>
+              @for (correction of attempt.feedback.corrections; track $index) {
+                <div class="correction">
+                  <div class="diff">
+                    <span class="wrong">{{ correction.original }}</span>
+                    <app-icon name="arrow" [size]="12" />
+                    <span class="right">{{ correction.corrected }}</span>
+                  </div>
+                  <p>{{ correction.explanation }}</p>
+                </div>
+              }
+            </div>
+          }
+
+          @if (attempt.feedback.modelAnswer) {
+            <div class="block">
+              <h3 class="section-title"><app-icon name="book" [size]="15" /> Proposition</h3>
+              <p class="model">{{ attempt.feedback.modelAnswer }}</p>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="card card-pad">
+          <div class="empty">
+            <div class="empty-icon"><app-icon name="shuffle" [size]="22" /></div>
+            <strong>Trois registres à explorer</strong>
+            <p class="small">Choisis un niveau de langue, réécris le texte, puis compare avec la proposition du coach.</p>
+          </div>
+        </div>
+      }
+
+      @if (d.attempts.length) {
+        <div class="card history">
+          <h3 class="section-title">Tes versions</h3>
+          <ul>
+            @for (attempt of d.attempts; track attempt.id) {
+              <li>
+                <button
+                  type="button"
+                  [class.active]="selectedAttempt()?.id === attempt.id"
+                  (click)="select(attempt)"
+                >
+                  <app-register-badge [code]="attempt.register" />
+                  <span class="score">{{ attempt.feedback.score }}/100</span>
+                  <span class="time">{{ timeOf(attempt) }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </aside>
+  </div>
+}

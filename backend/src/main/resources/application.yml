@@ -1,0 +1,50 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: french-coach
+  datasource:
+    url: jdbc:h2:file:./data/frenchcoach;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: Europe/Paris
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+llm:
+  # OpenAI-compatible endpoint. Gemini exposes one at .../v1beta/openai.
+  base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+  api-key: ${GEMINI_API_KEY:}
+  model:
+    fast: ${LLM_MODEL_FAST:gemini-2.5-flash}
+    quality: ${LLM_MODEL_QUALITY:gemini-2.5-pro}
+  timeout-seconds: 180
+
+app:
+  timezone: Europe/Paris
+  cors-origins: http://localhost:4200
+  news:
+    feeds:
+      - https://www.lemonde.fr/rss/une.xml
+      - https://www.lemonde.fr/rss/en_continu.xml
+
+logging:
+  level:
+    com.frenchcoach: INFO

@@ -1,0 +1,64 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <a class="brand" routerLink="/" (click)="closeMenu()">
+      <span class="mark">FC</span>
+      <span class="brand-text">
+        <strong>French Coach</strong>
+        <small>B2 → C2</small>
+      </span>
+    </a>
+
+    <nav aria-label="Navigation principale">
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
+          (click)="closeMenu()"
+        >
+          <app-icon [name]="item.icon" [size]="18" />
+          <span>{{ item.label }}</span>
+          @if (item.key === 'anki' && due() > 0) {
+            <em class="nav-dot">{{ due() }}</em>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="side-card">
+      <div class="streak">
+        <app-icon name="flame" [size]="18" />
+        <strong>{{ streak() }}</strong>
+        <span>{{ streak() === 1 ? "jour d'affilée" : "jours d'affilée" }}</span>
+      </div>
+      <div class="mini-progress"><span [style.width.%]="progressPercent()"></span></div>
+      <p>{{ completed() }}/{{ total() }} objectifs aujourd'hui</p>
+    </div>
+
+    <footer>Un peu chaque jour.<br />La langue se construit dans la durée.</footer>
+  </aside>
+
+  <div class="mobile-top">
+    <a class="brand" routerLink="/" (click)="closeMenu()">
+      <span class="mark">FC</span>
+      <span class="brand-text">
+        <strong>French Coach</strong>
+        <small>B2 → C2</small>
+      </span>
+    </a>
+    <button type="button" (click)="menuOpen.set(!menuOpen())" aria-label="Ouvrir le menu">
+      <app-icon [name]="menuOpen() ? 'close' : 'menu'" [size]="20" />
+    </button>
+  </div>
+
+  @if (menuOpen()) {
+    <div class="scrim" (click)="closeMenu()"></div>
+  }
+
+  <main>
+    <router-outlet />
+    <footer class="page-footer">French Coach · {{ year }} · Entraînement personnel</footer>
+  </main>
+
+  <app-toast-host />
+</div>
