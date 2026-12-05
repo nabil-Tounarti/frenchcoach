@@ -6,41 +6,56 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.MediaType;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
-@Component
+/**
+ * Calls one OpenAI-compatible provider (Gemini, Groq, ...).
+ * Instances are built and orchestrated by {@link FailoverLlmClient}.
+ */
 public class OpenAiLlmClient implements LlmClient {
 
     private static final Logger log = LoggerFactory.getLogger(OpenAiLlmClient.class);
 
-    private final LlmProperties properties;
+    private final String name;
+    private final String apiKey;
+    private final LlmProperties.Model model;
     private final RestClient client;
 
-    public OpenAiLlmClient(LlmProperties properties, RestClient.Builder builder) {
-        this.properties = properties;
+    public OpenAiLlmClient(String name,
+                           String baseUrl,
+                           String apiKey,
+                           LlmProperties.Model model,
+                           int timeoutSeconds,
+                           RestClient.Builder builder) {
+        this.name = name;
+        this.apiKey = apiKey;
+        this.model = model;
         SimpleClientHttpRequestFactory requestFactory = new SimpleClientHttpRequestFactory();
-        Duration timeout = Duration.ofSeconds(Math.max(5, properties.getTimeoutSeconds()));
+        Duration timeout = Duration.ofSeconds(Math.max(5, timeoutSeconds));
         requestFactory.setConnectTimeout(Duration.ofSeconds(10));
         requestFactory.setReadTimeout(timeout);
         this.client = builder
-                .baseUrl(properties.getBaseUrl())
+                .baseUrl(baseUrl)
                 .requestFactory(requestFactory)
                 .build();
     }
 
+    public String name() {
+        return name;
+    }
+
     @Override
     public String complete(String systemPrompt, String userPrompt, boolean quality) {
-        if (!properties.isConfigured()) {
-            throw new LlmUnavailableException("No LLM API key configured (GEMINI_API_KEY)");
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new LlmUnavailableException("No API key configured for provider " + name);
         }
-        String model = quality ? properties.getModel().getQuality() : properties.getModel().getFast();
+        String modelName = quality ? model.getQuality() : model.getFast();
         Map<String, Object> body = Map.of(
-                "model", model,
+                "model", modelName,
                 "temperature", quality ? 0.65 : 0.45,
                 "messages", List.of(
                         Map.of("role", "system", "content", systemPrompt),
@@ -51,7 +66,7 @@ public class OpenAiLlmClient implements LlmClient {
             JsonNode response = client.post()
                     .uri("/chat/completions")
                     .contentType(MediaType.APPLICATION_JSON)
-                    .header("Authorization", "Bearer " + properties.getApiKey())
+                    .header("Authorization", "Bearer " + apiKey)
                     .body(body)
                     .retrieve()
                     .body(JsonNode.class);
@@ -66,8 +81,9 @@ public class OpenAiLlmClient implements LlmClient {
         } catch (LlmUnavailableException e) {
             throw e;
         } catch (Exception e) {
-            log.warn("LLM call failed ({}): {}", model, e.getMessage());
-            throw new LlmUnavailableException("LLM call failed", e);
+            log.warn("LLM call failed (provider={}, model={}): {}", name, modelName, e.getMessage());
+            throw new LlmUnavailableException(
+                    "LLM call failed (" + name + "/" + modelName + "): " + e.getMessage(), e);
         }
     }
 }

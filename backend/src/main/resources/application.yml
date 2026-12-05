@@ -29,13 +29,23 @@ spring:
       enabled: false
 
 llm:
-  # OpenAI-compatible endpoint. Gemini exposes one at .../v1beta/openai.
-  base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
-  api-key: ${GEMINI_API_KEY:}
-  model:
-    fast: ${LLM_MODEL_FAST:gemini-3.5-flash-lite}
-    quality: ${LLM_MODEL_QUALITY:gemini-3.5-flash-lite}
   timeout-seconds: 180
+  # Calls are round-robined across these OpenAI-compatible providers.
+  # When one hits a rate limit (or any error), the next provider is tried.
+  # Providers without an API key are skipped.
+  providers:
+    - name: google
+      base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+      api-key: ${GEMINI_API_KEY:}
+      model:
+        fast: ${LLM_MODEL_FAST:gemini-3.5-flash-lite}
+        quality: ${LLM_MODEL_QUALITY:gemini-3.5-flash-lite}
+    - name: groq
+      base-url: ${LLM_GROQ_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${GROQ_API_KEY:}
+      model:
+        fast: ${LLM_GROQ_FAST:meta-llama/llama-prompt-guard-2-22m}
+        quality: ${LLM_GROQ_QUALITY:meta-llama/llama-prompt-guard-2-22m}
 
 app:
   timezone: Europe/Paris

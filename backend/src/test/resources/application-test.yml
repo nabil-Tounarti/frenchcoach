@@ -11,6 +11,7 @@ spring:
 llm:
   base-url: https://example.invalid/v1
   api-key: ""
+  providers: []
   model:
     fast: test-fast
     quality: test-quality

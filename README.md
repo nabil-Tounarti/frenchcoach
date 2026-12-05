@@ -129,13 +129,23 @@ Edit `backend/src/main/resources/application.yml`:
 
 ```yaml
 llm:
-  # Endpoint compatible OpenAI (Gemini en expose un sur /v1beta/openai).
-  base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
-  api-key: ${GEMINI_API_KEY:}
-  model:
-    fast: ${LLM_MODEL_FAST:gemini-2.5-flash}
-    quality: ${LLM_MODEL_QUALITY:gemini-2.5-pro}
   timeout-seconds: 180
+  # Les appels tournent en round-robin entre ces fournisseurs compatibles OpenAI.
+  # Si l'un atteint sa limite de débit (ou échoue), l'autre est essayé automatiquement.
+  # Un fournisseur sans clé API est ignoré.
+  providers:
+    - name: google
+      base-url: ${LLM_BASE_URL:https://generativelanguage.googleapis.com/v1beta/openai}
+      api-key: ${GEMINI_API_KEY:}
+      model:
+        fast: ${LLM_MODEL_FAST:gemini-3.5-flash-lite}
+        quality: ${LLM_MODEL_QUALITY:gemini-3.5-flash-lite}
+    - name: groq
+      base-url: ${LLM_GROQ_BASE_URL:https://api.groq.com/openai/v1}
+      api-key: ${GROQ_API_KEY:}
+      model:
+        fast: ${LLM_GROQ_FAST:openai/gpt-oss-20b}
+        quality: ${LLM_GROQ_QUALITY:openai/gpt-oss-120b}
 
 app:
   timezone: Europe/Paris
@@ -146,7 +156,9 @@ app:
       - https://www.lemonde.fr/rss/en_continu.xml
 ```
 
-Sans clé `GEMINI_API_KEY`, l'application reste pleinement fonctionnelle : chaque module bascule sur un contenu et des corrections locaux de qualité (catalogue de thèmes, correcteur à règles, feedback structuré).
+Avec deux fournisseurs configurés (15 RPM chacun), les appels alternent : le 1er part chez Google, le 2e chez Groq, le 3e chez Google, etc. Si un fournisseur renvoie une erreur (429, quota, timeout, modèle indisponible…), l'appel bascule immédiatement sur l'autre. L'erreur n'est remontée que si **les deux** échouent.
+
+Sans aucune clé (`GEMINI_API_KEY` / `GROQ_API_KEY`), l'application reste pleinement fonctionnelle : chaque module bascule sur un contenu et des corrections locaux de qualité (catalogue de thèmes, correcteur à règles, feedback structuré).
 
 ### Frontend Configuration
 

@@ -22,10 +22,10 @@ if [ ! -d "$FRONTEND/node_modules" ]; then
   (cd "$FRONTEND" && npm install)
 fi
 
-if [ -z "${GEMINI_API_KEY:-}" ]; then
-  log "GEMINI_API_KEY absente : le mode hors-ligne (contenu local) sera utilisé."
+if [ -z "${GEMINI_API_KEY:-}" ] && [ -z "${GROQ_API_KEY:-}" ]; then
+  log "Aucune clé LLM (GEMINI_API_KEY / GROQ_API_KEY) : le mode hors-ligne (contenu local) sera utilisé."
 else
-  log "GEMINI_API_KEY détectée : génération via LLM activée."
+  log "Clé(s) LLM détectée(s) : génération activée (round-robin + bascule automatique Google/Groq)."
 fi
 
 cleanup() {
