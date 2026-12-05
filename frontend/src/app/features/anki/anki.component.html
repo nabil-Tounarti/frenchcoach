@@ -1,8 +1,5 @@
-<app-page-header
-  eyebrow="Révisions"
-  title="Mémoire longue"
-  subtitle="Un système SM-2 inspiré d'Anki : chaque erreur et chaque mot utile revient au bon moment."
->
+<app-page-header eyebrow="Révisions" title="Mémoire longue"
+  subtitle="Un système SM-2 inspiré d'Anki : chaque erreur et chaque mot utile revient au bon moment.">
   <button class="btn" type="button" (click)="toggleCreate()">
     <app-icon name="plus" [size]="15" /> Nouvelle carte
   </button>
@@ -43,7 +40,7 @@
   <button type="button" [class.active]="tab() === 'review'" (click)="setTab('review')">
     <app-icon name="play" [size]="15" /> Réviser
     @if (remaining() > 0) {
-      <span class="badge">{{ remaining() }}</span>
+    <span class="badge">{{ remaining() }}</span>
     }
   </button>
   <button type="button" [class.active]="tab() === 'library'" (click)="setTab('library')">
@@ -52,229 +49,219 @@
 </div>
 
 @if (tab() === 'review') {
-  @if (loading()) {
-    <div class="review card card-pad">
-      <div class="skeleton" style="height: 12px; width: 90px"></div>
-      <div class="skeleton" style="height: 34px; width: 60%; margin: 26px auto 0"></div>
-      <div class="skeleton" style="height: 14px; width: 40%; margin: 14px auto 0"></div>
-      <div class="skeleton" style="height: 46px; width: 100%; margin-top: 40px"></div>
-    </div>
-  } @else if (currentCard(); as card) {
-    <section class="review card fade-up">
-      <header class="review-head">
-        <span class="chip chip-bleu">{{ sourceLabel(card.source) }}</span>
-        <span class="muted small">{{ reviewedCount() }} révisée(s) · {{ remaining() }} restante(s)</span>
-      </header>
-      <div class="review-progress"><span [style.width.%]="progressPercent()"></span></div>
+@if (loading()) {
+<div class="review card card-pad">
+  <div class="skeleton" style="height: 12px; width: 90px"></div>
+  <div class="skeleton" style="height: 34px; width: 60%; margin: 26px auto 0"></div>
+  <div class="skeleton" style="height: 14px; width: 40%; margin: 14px auto 0"></div>
+  <div class="skeleton" style="height: 46px; width: 100%; margin-top: 40px"></div>
+</div>
+} @else if (currentCard(); as card) {
+<section class="review card fade-up">
+  <header class="review-head">
+    <span class="chip chip-bleu">{{ sourceLabel(card.source) }}</span>
+    <span class="muted small">{{ reviewedCount() }} révisée(s) · {{ remaining() }} restante(s)</span>
+  </header>
+  <div class="review-progress"><span [style.width.%]="progressPercent()"></span></div>
 
-      <div class="card-face" [class.revealed]="revealed()">
-        <p class="face-label">Recto</p>
-        <h2>{{ card.front }}</h2>
+  <div class="card-face" [class.revealed]="revealed()">
+    <p class="face-label">Recto</p>
+    <h2>{{ card.front }}</h2>
 
-        @if (!revealed()) {
-          <button class="btn btn-primary reveal-btn" type="button" (click)="reveal()">
-            <app-icon name="eye" [size]="16" /> Afficher la réponse
-            <kbd>Espace</kbd>
-          </button>
-        } @else {
-          <div class="face-back">
-            <p class="face-label">Verso</p>
-            <p class="back-text">{{ card.back }}</p>
-            @if (card.example) {
-              <blockquote>{{ card.example }}</blockquote>
-            }
-            @if (card.tags.length) {
-              <div class="chips">
-                @for (tag of card.tags; track tag) {
-                  <span class="tag">{{ tag }}</span>
-                }
-              </div>
-            }
-          </div>
-        }
-      </div>
-
-      @if (revealed()) {
-        <footer class="grades">
-          <p class="hint">Comment était-ce ?</p>
-          <div class="grade-row">
-            @for (grade of grades; track grade.quality) {
-              <button
-                type="button"
-                class="grade"
-                [class]="grade.tone"
-                [disabled]="busy()"
-                (click)="rate(grade.quality)"
-              >
-                <strong>{{ grade.label }}</strong>
-                <span>{{ grade.hint }}</span>
-              </button>
-            }
-          </div>
-        </footer>
-      }
-    </section>
-  } @else if (done()) {
-    <section class="review card card-pad done-card fade-up">
-      <div class="done-mark"><app-icon name="check" [size]="30" /></div>
-      <h2>Révisions terminées</h2>
-      <p class="muted">
-        {{ reviewedCount() }} carte(s) revue(s) aujourd'hui. Les prochaines reviendront au moment optimal.
-      </p>
-      <div class="done-actions">
-        <button class="btn btn-primary" type="button" (click)="setTab('library')">
-          <app-icon name="search" [size]="15" /> Explorer la bibliothèque
-        </button>
-        <button class="btn btn-ghost" type="button" (click)="load()">
-          <app-icon name="refresh" [size]="15" /> Recharger
-        </button>
-      </div>
-    </section>
-  }
-} @else {
-  @if (createOpen()) {
-    <section class="card card-pad create-card fade-up">
-      <div class="between">
-        <h3 class="section-title"><app-icon name="plus" [size]="17" /> Créer une carte</h3>
-        <button class="btn btn-ghost btn-icon" type="button" (click)="toggleCreate()" aria-label="Fermer">
-          <app-icon name="close" [size]="16" />
-        </button>
-      </div>
-      <div class="create-grid">
-        <div class="field">
-          <label for="front">Recto</label>
-          <input
-            id="front"
-            class="input"
-            placeholder="Mot, expression ou « erreur → correction »"
-            [value]="draftFront()"
-            (input)="draftFront.set($any($event.target).value)"
-          />
-        </div>
-        <div class="field">
-          <label for="back">Verso</label>
-          <input
-            id="back"
-            class="input"
-            placeholder="Traduction, définition ou règle"
-            [value]="draftBack()"
-            (input)="draftBack.set($any($event.target).value)"
-          />
-        </div>
-        <div class="field">
-          <label for="example">Exemple (optionnel)</label>
-          <input
-            id="example"
-            class="input"
-            placeholder="Une phrase qui l'illustre"
-            [value]="draftExample()"
-            (input)="draftExample.set($any($event.target).value)"
-          />
-        </div>
-        <div class="field">
-          <label for="tags">Étiquettes (séparées par des virgules)</label>
-          <input
-            id="tags"
-            class="input"
-            placeholder="vocabulaire, thème, erreur"
-            [value]="draftTags()"
-            (input)="draftTags.set($any($event.target).value)"
-          />
-        </div>
-      </div>
-      <div class="create-foot">
-        <span class="hint">La carte sera due aujourd'hui et rejoindra la file de révision.</span>
-        <button class="btn btn-primary" type="button" [disabled]="creating()" (click)="create()">
-          @if (creating()) {
-            <app-icon name="refresh" [size]="15" class="spin" /> Création…
-          } @else {
-            <app-icon name="check" [size]="15" /> Créer la carte
-          }
-        </button>
-      </div>
-    </section>
-  }
-
-  <section class="library card fade-up">
-    <header class="library-head">
-      <div class="search">
-        <app-icon name="search" [size]="16" />
-        <input
-          type="search"
-          placeholder="Rechercher un mot, une expression, une étiquette…"
-          [value]="search()"
-          (input)="onSearch($event)"
-          (keydown.enter)="loadLibrary()"
-        />
-      </div>
-      <select class="select source-select" [value]="sourceFilter()" (change)="onSource($event)" aria-label="Filtrer par source">
-        @for (source of sources; track source) {
-          <option [value]="source">{{ source ? sourceLabel(source) : 'Toutes les sources' }}</option>
-        }
-      </select>
-      <button class="btn btn-sm" type="button" [class.btn-primary]="dueOnly()" (click)="toggleDueOnly()">
-        <app-icon name="clock" [size]="14" /> Dues seulement
-      </button>
-      <button class="btn btn-ghost btn-sm" type="button" (click)="clearFilters()">Réinitialiser</button>
-      <span class="count muted small">{{ filteredLibrary().length }} carte(s)</span>
-    </header>
-
-    @if (libraryLoading()) {
-      <div class="library-list">
-        @for (n of [1, 2, 3, 4, 5]; track n) {
-          <div class="lib-row">
-            <div class="skeleton" style="height: 14px; width: 30%"></div>
-            <div class="skeleton" style="height: 12px; width: 50%; margin-top: 8px"></div>
-          </div>
-        }
-      </div>
+    @if (!revealed()) {
+    <button class="btn btn-primary reveal-btn" type="button" (click)="reveal()">
+      <app-icon name="eye" [size]="16" /> Afficher la réponse
+      <kbd>Espace</kbd>
+    </button>
     } @else {
-      <div class="library-list">
-        @for (card of filteredLibrary(); track card.id) {
-          <article class="lib-row">
-            <div class="lib-main">
-              <div class="lib-top">
-                <span class="tag">{{ sourceLabel(card.source) }}</span>
-                <span class="due" [class.today]="dueLabel(card) === 'aujourd\'hui'">{{ dueLabel(card) }}</span>
-              </div>
-              <strong class="front">{{ card.front }}</strong>
-              <p class="back">{{ card.back }}</p>
-              @if (card.example) {
-                <p class="example">{{ card.example }}</p>
-              }
-              <div class="lib-meta">
-                @for (tag of card.tags; track tag) {
-                  <span class="tag">{{ tag }}</span>
-                }
-                <span class="meta-item">intervalle {{ card.intervalDays }} j</span>
-                <span class="meta-item">facilité {{ card.easeFactor.toFixed(2) }}</span>
-                <span class="meta-item">{{ card.repetitions }} rép.</span>
-                @if (card.lapses > 0) {
-                  <span class="meta-item rouge">{{ card.lapses }} oubli(s)</span>
-                }
-              </div>
-            </div>
-            <button
-              class="btn btn-sm"
-              [class.btn-danger]="confirmDelete() === card.id"
-              type="button"
-              (click)="remove(card)"
-            >
-              @if (confirmDelete() === card.id) {
-                Confirmer
-              } @else {
-                <app-icon name="trash" [size]="14" />
-              }
-            </button>
-          </article>
-        } @empty {
-          <div class="empty">
-            <div class="empty-icon"><app-icon name="cards" [size]="22" /></div>
-            <strong>Aucune carte trouvée</strong>
-            <p class="small">Modifie les filtres ou crée une nouvelle carte.</p>
-          </div>
+    <div class="face-back">
+      <p class="face-label">Verso</p>
+      <p class="back-text">{{ card.back }}</p>
+      @if (card.explanation) {
+      <div class="explanation">
+        <p class="explanation-label">Explication</p>
+        <p>{{ card.explanation }}</p>
+      </div>
+      }
+      @if (card.example) {
+      <blockquote>{{ card.example }}</blockquote>
+      }
+      @if (card.synonyms && card.synonyms.length) {
+      <div class="synonyms">
+        <p class="synonyms-label">Synonymes</p>
+        <div class="chips">
+          @for (synonym of card.synonyms; track synonym) {
+          <span class="tag">{{ synonym }}</span>
+          }
+        </div>
+      </div>
+      }
+      @if (card.tags.length) {
+      <div class="chips">
+        @for (tag of card.tags; track tag) {
+        <span class="tag">{{ tag }}</span>
         }
       </div>
+      }
+    </div>
     }
-  </section>
+  </div>
+
+  @if (revealed()) {
+  <footer class="grades">
+    <p class="hint">Comment était-ce ?</p>
+    <div class="grade-row">
+      @for (grade of grades; track grade.quality) {
+      <button type="button" class="grade" [class]="grade.tone" [disabled]="busy()" (click)="rate(grade.quality)">
+        <strong>{{ grade.label }}</strong>
+        <span>{{ grade.hint }}</span>
+      </button>
+      }
+    </div>
+  </footer>
+  }
+</section>
+} @else if (done()) {
+<section class="review card card-pad done-card fade-up">
+  <div class="done-mark"><app-icon name="check" [size]="30" /></div>
+  <h2>Révisions terminées</h2>
+  <p class="muted">
+    {{ reviewedCount() }} carte(s) revue(s) aujourd'hui. Les prochaines reviendront au moment optimal.
+  </p>
+  <div class="done-actions">
+    <button class="btn btn-primary" type="button" (click)="setTab('library')">
+      <app-icon name="search" [size]="15" /> Explorer la bibliothèque
+    </button>
+    <button class="btn btn-ghost" type="button" (click)="load()">
+      <app-icon name="refresh" [size]="15" /> Recharger
+    </button>
+  </div>
+</section>
+}
+} @else {
+@if (createOpen()) {
+<section class="card card-pad create-card fade-up">
+  <div class="between">
+    <h3 class="section-title"><app-icon name="plus" [size]="17" /> Créer une carte</h3>
+    <button class="btn btn-ghost btn-icon" type="button" (click)="toggleCreate()" aria-label="Fermer">
+      <app-icon name="close" [size]="16" />
+    </button>
+  </div>
+  <div class="create-grid">
+    <div class="field">
+      <label for="front">Recto</label>
+      <input id="front" class="input" placeholder="Mot, expression ou « erreur → correction »" [value]="draftFront()"
+        (input)="draftFront.set($any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="back">Verso</label>
+      <input id="back" class="input" placeholder="Traduction, définition ou règle" [value]="draftBack()"
+        (input)="draftBack.set($any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="example">Exemple (optionnel)</label>
+      <input id="example" class="input" placeholder="Une phrase qui l'illustre" [value]="draftExample()"
+        (input)="draftExample.set($any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="tags">Étiquettes (séparées par des virgules)</label>
+      <input id="tags" class="input" placeholder="vocabulaire, thème, erreur" [value]="draftTags()"
+        (input)="draftTags.set($any($event.target).value)" />
+    </div>
+  </div>
+  <div class="create-foot">
+    <span class="hint">La carte sera due aujourd'hui et rejoindra la file de révision.</span>
+    <button class="btn btn-primary" type="button" [disabled]="creating()" (click)="create()">
+      @if (creating()) {
+      <app-icon name="refresh" [size]="15" class="spin" /> Création…
+      } @else {
+      <app-icon name="check" [size]="15" /> Créer la carte
+      }
+    </button>
+  </div>
+</section>
+}
+
+<section class="library card fade-up">
+  <header class="library-head">
+    <div class="search">
+      <app-icon name="search" [size]="16" />
+      <input type="search" placeholder="Rechercher un mot, une expression, une étiquette…" [value]="search()"
+        (input)="onSearch($event)" (keydown.enter)="loadLibrary()" />
+    </div>
+    <select class="select source-select" [value]="sourceFilter()" (change)="onSource($event)"
+      aria-label="Filtrer par source">
+      @for (source of sources; track source) {
+      <option [value]="source">{{ source ? sourceLabel(source) : 'Toutes les sources' }}</option>
+      }
+    </select>
+    <button class="btn btn-sm" type="button" [class.btn-primary]="dueOnly()" (click)="toggleDueOnly()">
+      <app-icon name="clock" [size]="14" /> Dues seulement
+    </button>
+    <button class="btn btn-ghost btn-sm" type="button" (click)="clearFilters()">Réinitialiser</button>
+    <span class="count muted small">{{ filteredLibrary().length }} carte(s)</span>
+  </header>
+
+  @if (libraryLoading()) {
+  <div class="library-list">
+    @for (n of [1, 2, 3, 4, 5]; track n) {
+    <div class="lib-row">
+      <div class="skeleton" style="height: 14px; width: 30%"></div>
+      <div class="skeleton" style="height: 12px; width: 50%; margin-top: 8px"></div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="library-list">
+    @for (card of filteredLibrary(); track card.id) {
+    <article class="lib-row">
+      <div class="lib-main">
+        <div class="lib-top">
+          <span class="tag">{{ sourceLabel(card.source) }}</span>
+          <span class="due" [class.today]="dueLabel(card) === 'aujourd\'hui'">{{ dueLabel(card) }}</span>
+        </div>
+        <strong class="front">{{ card.front }}</strong>
+        <p class="back">{{ card.back }}</p>
+        @if (card.explanation) {
+        <p class="explanation">{{ card.explanation }}</p>
+        }
+        @if (card.example) {
+        <p class="example">{{ card.example }}</p>
+        }
+        @if (card.synonyms && card.synonyms.length) {
+        <div class="syn">
+          <span class="syn-label">Synonymes :</span>
+          <span class="syn-list">{{ card.synonyms.join(', ') }}</span>
+        </div>
+        }
+        <div class="lib-meta">
+          @for (tag of card.tags; track tag) {
+          <span class="tag">{{ tag }}</span>
+          }
+          <span class="meta-item">intervalle {{ card.intervalDays }} j</span>
+          <span class="meta-item">facilité {{ card.easeFactor.toFixed(2) }}</span>
+          <span class="meta-item">{{ card.repetitions }} rép.</span>
+          @if (card.lapses > 0) {
+          <span class="meta-item rouge">{{ card.lapses }} oubli(s)</span>
+          }
+        </div>
+      </div>
+      <button class="btn btn-sm" [class.btn-danger]="confirmDelete() === card.id" type="button" (click)="remove(card)">
+        @if (confirmDelete() === card.id) {
+        Confirmer
+        } @else {
+        <app-icon name="trash" [size]="14" />
+        }
+      </button>
+    </article>
+    } @empty {
+    <div class="empty">
+      <div class="empty-icon"><app-icon name="cards" [size]="22" /></div>
+      <strong>Aucune carte trouvée</strong>
+      <p class="small">Modifie les filtres ou crée une nouvelle carte.</p>
+    </div>
+    }
+  </div>
+  }
+</section>
 }

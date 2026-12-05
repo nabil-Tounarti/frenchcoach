@@ -22,6 +22,11 @@ public class ChatController {
         return service.today();
     }
 
+    @PostMapping("/restart")
+    public ChatTodayDto restart() {
+        return service.restart();
+    }
+
     @PostMapping("/messages")
     public ChatSendResponse send(@Valid @RequestBody ChatSendRequest request) {
         return service.send(request);

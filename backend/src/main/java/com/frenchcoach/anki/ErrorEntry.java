@@ -52,7 +52,8 @@ public class ErrorEntry {
 
     private Long cardId;
 
-    private LocalDate day;
+    @Column(name = "error_day")
+    private LocalDate errorDay;
 
     private Instant createdAt;
 
@@ -128,12 +129,12 @@ public class ErrorEntry {
         this.cardId = cardId;
     }
 
-    public LocalDate getDay() {
-        return day;
+    public LocalDate getErrorDay() {
+        return errorDay;
     }
 
-    public void setDay(LocalDate day) {
-        this.day = day;
+    public void setErrorDay(LocalDate errorDay) {
+        this.errorDay = errorDay;
     }
 
     public Instant getCreatedAt() {

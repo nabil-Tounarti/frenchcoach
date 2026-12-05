@@ -66,7 +66,7 @@ public class ErrorInboxService {
             entry.setContext(context == null ? null : TextUtil.truncate(context, 4000));
             entry.setType(correction.type());
             entry.setStatus(ErrorEntry.PENDING);
-            entry.setDay(days.today());
+            entry.setErrorDay(days.today());
             entry.setCreatedAt(days.instant());
             repository.save(entry);
             pending.add(entry);
@@ -155,7 +155,7 @@ public class ErrorInboxService {
                 entry.getType(),
                 entry.getStatus(),
                 entry.getCardId(),
-                entry.getDay(),
+                entry.getErrorDay(),
                 entry.getCreatedAt()
         );
     }

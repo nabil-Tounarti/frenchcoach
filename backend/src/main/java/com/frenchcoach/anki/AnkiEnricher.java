@@ -54,18 +54,20 @@ public class AnkiEnricher {
                 Tu es un lexicographe français spécialiste du français contemporain.
                 Tu expliques un mot ou une expression à un apprenant de niveau B2 qui vise le C2.
                 Tes explications sont précises, nuancées et naturelles, jamais scolaires.
+                IMPORTANT : Tu DOIS toujours fournir une explication en français, un exemple concret,
+                et 2-4 synonymes. Ne laisse jamais ces champs vides.
                 Tu réponds UNIQUEMENT avec un objet JSON valide, sans commentaire ni balise Markdown.
                 """;
         String user = """
                 Mot ou expression : « %s »
                 Contexte où l'apprenant l'a rencontré : %s
 
-                Produis exactement cette structure :
+                Produis exactement cette structure avec TOUS les champs remplis :
                 {
-                  "definition": "définition courte et claire, en français",
-                  "explanation": "2 phrases en français : nuance, registre, piège éventuel, quand l'utiliser",
-                  "example": "une phrase naturelle et concrète qui emploie le mot ou l'expression",
-                  "synonyms": ["2 à 4 synonymes ou expressions proches, en français"]
+                  "definition": "définition courte et claire, en français (obligatoire)",
+                  "explanation": "2-3 phrases en français : nuance, registre, piège éventuel, quand l'utiliser (obligatoire)",
+                  "example": "une phrase naturelle et concrète qui emploie le mot ou l'expression (obligatoire)",
+                  "synonyms": ["2 à 4 synonymes ou expressions proches, en français (obligatoire)"]
                 }
                 """.formatted(term, context == null || context.isBlank() ? "(aucun contexte)" : TextUtil.truncate(context, 1500));
         return llm.complete(system, user, EnrichmentPayload.class, true)

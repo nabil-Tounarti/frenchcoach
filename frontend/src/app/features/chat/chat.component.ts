@@ -21,6 +21,7 @@ export class ChatComponent {
   protected readonly data = signal<ChatToday | null>(null);
   protected readonly loading = signal(true);
   protected readonly sending = signal(false);
+  protected readonly restarting = signal(false);
   protected readonly draft = signal('');
   protected readonly selectedTerm = signal('');
   protected readonly selectedContext = signal('');
@@ -51,6 +52,23 @@ export class ChatComponent {
       this.toast.error(errorMessage(error));
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  protected async restart(): Promise<void> {
+    if (this.restarting()) return;
+    this.restarting.set(true);
+    try {
+      const data = await this.coach.first(this.coach.restartChat());
+      this.data.set(data);
+      this.draft.set('');
+      this.clearSelection();
+      this.toast.success('Nouvelle conversation démarrée !');
+      this.scrollToEnd();
+    } catch (error) {
+      this.toast.error(errorMessage(error));
+    } finally {
+      this.restarting.set(false);
     }
   }
 

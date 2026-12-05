@@ -1,8 +1,5 @@
-<app-page-header
-  eyebrow="Conversation"
-  title="Chat avec Léo"
-  [subtitle]="data()?.themeTitle ? 'Comme avec un ami : on discute de « ' + data()!.themeTitle + ' », et je te corrige au passage.' : 'Comme avec un ami : on discute, et je te corrige au passage.'"
->
+<app-page-header eyebrow="Conversation" title="Chat avec Léo"
+  [subtitle]="data()?.themeTitle ? 'Comme avec un ami : on discute de « ' + data()!.themeTitle + ' », et je te corrige au passage.' : 'Comme avec un ami : on discute, et je te corrige au passage.'">
   <span class="chip chip-green"><app-icon name="spark" [size]="14" /> réponses naturelles · corrections discrètes</span>
 </app-page-header>
 
@@ -15,87 +12,97 @@
         <span>Ton ami francophone · on papote, je te corrige</span>
       </div>
     </div>
-    <span class="status"><i></i> en ligne</span>
+    <div class="chat-actions">
+      <button class="btn btn-ghost btn-sm" type="button" (click)="restart()" [disabled]="restarting()">
+        @if (restarting()) {
+        <app-icon name="refresh" [size]="14" class="spin" />
+        } @else {
+        <app-icon name="refresh" [size]="14" />
+        }
+        Nouvelle conversation
+      </button>
+      <span class="status"><i></i> en ligne</span>
+    </div>
   </header>
 
   <div class="messages scroll-thin" #scrollHost (mouseup)="onSelection()" (keyup)="onSelection()">
     @if (loading()) {
-      @for (n of [1, 2, 3]; track n) {
-        <div class="bubble assistant skeleton-bubble">
-          <div class="skeleton" style="height: 12px; width: 240px"></div>
-          <div class="skeleton" style="height: 12px; width: 180px; margin-top: 8px"></div>
-        </div>
-      }
+    @for (n of [1, 2, 3]; track n) {
+    <div class="bubble assistant skeleton-bubble">
+      <div class="skeleton" style="height: 12px; width: 240px"></div>
+      <div class="skeleton" style="height: 12px; width: 180px; margin-top: 8px"></div>
+    </div>
+    }
     } @else {
-      @for (message of messages(); track message.id) {
-        <div class="bubble" [class.user]="message.role === 'USER'" [class.assistant]="message.role === 'ASSISTANT'">
-          @if (message.role === 'ASSISTANT') {
-            <span class="mini-avatar">L</span>
-          }
-          <div class="bubble-body">
-            <p class="content">{{ message.content }}</p>
+    @for (message of messages(); track message.id) {
+    <div class="bubble" [class.user]="message.role === 'USER'" [class.assistant]="message.role === 'ASSISTANT'">
+      @if (message.role === 'ASSISTANT') {
+      <span class="mini-avatar">L</span>
+      }
+      <div class="bubble-body">
+        <p class="content">{{ message.content }}</p>
 
-            @if (message.corrections.length) {
-              <div class="corrections">
-                <p class="corrections-title"><app-icon name="pen" [size]="13" /> Corrections</p>
-                @for (correction of message.corrections; track $index) {
-                  <div class="correction">
-                    <div class="correction-diff">
-                      <span class="wrong">{{ correction.original }}</span>
-                      <app-icon name="arrow" [size]="13" />
-                      <span class="right">{{ correction.corrected }}</span>
-                      <span class="tag">{{ correction.type }}</span>
-                    </div>
-                    <p>{{ correction.explanation }}</p>
-                    <button class="btn btn-ghost btn-xs" type="button" (click)="addCorrection(correction)" [disabled]="adding()">
-                      <app-icon name="plus" [size]="12" /> Ajouter à Anki
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-
-            @if (message.vocabulary.length) {
-              <div class="vocab">
-                @for (item of message.vocabulary; track item.term) {
-                  <div class="vocab-item">
-                    <strong>{{ item.term }}</strong>
-                    <span>{{ item.translation }}</span>
-                    <em>{{ item.example }}</em>
-                    <button class="btn btn-ghost btn-xs" type="button" (click)="addVocabulary(item)" [disabled]="adding()">
-                      <app-icon name="plus" [size]="12" /> Anki
-                    </button>
-                  </div>
-                }
-              </div>
-            }
-
-            <time>{{ timeOf(message) }}</time>
+        @if (message.corrections.length) {
+        <div class="corrections">
+          <p class="corrections-title"><app-icon name="pen" [size]="13" /> Corrections</p>
+          @for (correction of message.corrections; track $index) {
+          <div class="correction">
+            <div class="correction-diff">
+              <span class="wrong">{{ correction.original }}</span>
+              <app-icon name="arrow" [size]="13" />
+              <span class="right">{{ correction.corrected }}</span>
+              <span class="tag">{{ correction.type }}</span>
+            </div>
+            <p>{{ correction.explanation }}</p>
+            <button class="btn btn-ghost btn-xs" type="button" (click)="addCorrection(correction)"
+              [disabled]="adding()">
+              <app-icon name="plus" [size]="12" /> Ajouter à Anki
+            </button>
           </div>
+          }
         </div>
-      }
+        }
 
-      @if (sending()) {
-        <div class="bubble assistant">
-          <span class="mini-avatar">L</span>
-          <div class="bubble-body typing"><span></span><span></span><span></span></div>
+        @if (message.vocabulary.length) {
+        <div class="vocab">
+          @for (item of message.vocabulary; track item.term) {
+          <div class="vocab-item">
+            <strong>{{ item.term }}</strong>
+            <span>{{ item.translation }}</span>
+            <em>{{ item.example }}</em>
+            <button class="btn btn-ghost btn-xs" type="button" (click)="addVocabulary(item)" [disabled]="adding()">
+              <app-icon name="plus" [size]="12" /> Anki
+            </button>
+          </div>
+          }
         </div>
-      }
+        }
+
+        <time>{{ timeOf(message) }}</time>
+      </div>
+    </div>
+    }
+
+    @if (sending()) {
+    <div class="bubble assistant">
+      <span class="mini-avatar">L</span>
+      <div class="bubble-body typing"><span></span><span></span><span></span></div>
+    </div>
+    }
     }
   </div>
 
-  @if (!loading() && messages().length <= 1) {
-    <div class="starters">
-      <p class="hint">Pour démarrer :</p>
-      <div class="chips">
-        @for (starter of starters; track starter) {
-          <button type="button" class="chip starter" (click)="useStarter(starter)">{{ starter }}</button>
-        }
-      </div>
+  @if (!loading() && messages().length <= 1) { <div class="starters">
+    <p class="hint">Pour démarrer :</p>
+    <div class="chips">
+      @for (starter of starters; track starter) {
+      <button type="button" class="chip starter" (click)="useStarter(starter)">{{ starter }}</button>
+      }
     </div>
-  }
+    </div>
+    }
 
-  @if (selectedTerm()) {
+    @if (selectedTerm()) {
     <div class="selection-bar">
       <span>Sélection : <strong>« {{ selectedTerm() }} »</strong></span>
       <div class="selection-actions">
@@ -105,26 +112,21 @@
         <button class="btn btn-ghost btn-xs" type="button" (click)="clearSelection()">Annuler</button>
       </div>
     </div>
-  }
+    }
 
-  <footer class="composer">
-    <textarea
-      class="textarea"
-      rows="2"
-      placeholder="Écris en français… (Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne)"
-      [value]="draft()"
-      (input)="onInput($event)"
-      (keydown)="onKeydown($event)"
-    ></textarea>
-    <div class="composer-foot">
-      <span class="hint">{{ charCount() }} caractères · sélectionne un mot pour l'ajouter à Anki</span>
-      <button class="btn btn-primary" type="button" [disabled]="!canSend()" (click)="send()">
-        @if (sending()) {
+    <footer class="composer">
+      <textarea class="textarea" rows="2"
+        placeholder="Écris en français… (Entrée pour envoyer, Maj+Entrée pour une nouvelle ligne)" [value]="draft()"
+        (input)="onInput($event)" (keydown)="onKeydown($event)"></textarea>
+      <div class="composer-foot">
+        <span class="hint">{{ charCount() }} caractères · sélectionne un mot pour l'ajouter à Anki</span>
+        <button class="btn btn-primary" type="button" [disabled]="!canSend()" (click)="send()">
+          @if (sending()) {
           <app-icon name="refresh" [size]="15" class="spin" /> Envoi…
-        } @else {
+          } @else {
           <app-icon name="send" [size]="15" /> Envoyer
-        }
-      </button>
-    </div>
-  </footer>
+          }
+        </button>
+      </div>
+    </footer>
 </section>

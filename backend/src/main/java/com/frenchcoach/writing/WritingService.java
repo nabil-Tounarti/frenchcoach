@@ -85,19 +85,9 @@ public class WritingService {
         submission.setCreatedAt(days.instant());
         submissions.save(submission);
 
-        for (VocabularyDto vocabulary : feedback.vocabulary()) {
-            AnkiEnricher.Enrichment enrichment = enricher.enrich(vocabulary.term(), vocabulary.example());
-            anki.addIfAbsent(
-                    vocabulary.term(),
-                    firstNonBlank(enrichment.definition(), vocabulary.translation()),
-                    enrichment.explanation(),
-                    firstNonBlank(enrichment.example(), vocabulary.example()),
-                    enrichment.synonyms(),
-                    List.of("vocabulaire", "ecrit"),
-                    "WRITING");
-        }
-        // Errors do not become cards on their own: they wait in the Anki inbox,
-        // where the learner reviews them and decides what enters the deck.
+        // Errors wait in the Anki inbox for review before becoming cards.
+        // This keeps Anki as the central place to decide what enters your deck.
+        // Vocabulary is shown in the feedback but not auto-added - users can add it manually from chat.
         FrenchCorrector.Analysis analysis = corrector.analyze(text, true);
         errorInbox.recordAll("WRITING", analysis.corrections(), text);
 

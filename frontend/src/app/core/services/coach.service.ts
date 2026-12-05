@@ -54,6 +54,10 @@ export class CoachService {
     return this.api.get<ChatToday>('/chat/today');
   }
 
+  restartChat(): Observable<ChatToday> {
+    return this.api.post<ChatToday>('/chat/restart');
+  }
+
   sendChat(content: string): Observable<ChatSendResponse> {
     return this.api.post<ChatSendResponse>('/chat/messages', { content });
   }

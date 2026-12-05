@@ -13,7 +13,7 @@ public record ErrorEntryDto(
         String type,
         String status,
         Long cardId,
-        LocalDate day,
+        LocalDate errorDay,
         Instant createdAt
 ) {
 }
