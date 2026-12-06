@@ -33,3 +33,9 @@ services:
     dockerContext: ./frontend
     plan: free
     healthCheckPath: /
+    envVars:
+      # nginx template variable — public api URL. Using the public URL
+      # avoids nginx resolving the internal service name at startup,
+      # which crash-loops while the api is deploying or asleep.
+      - key: API_UPSTREAM
+        value: https://frenchcoach-api.onrender.com
