@@ -18,6 +18,11 @@ services:
     environment:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # Optional: point the container at Supabase Postgres instead of H2.
+      DB_URL: ${DB_URL:-}
+      DB_DRIVER: ${DB_DRIVER:-}
+      DB_USERNAME: ${DB_USERNAME:-}
+      DB_PASSWORD: ${DB_PASSWORD:-}
     # Not published to the host — only reachable via frenchcoach-web.
     restart: unless-stopped
 

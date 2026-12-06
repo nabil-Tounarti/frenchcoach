@@ -25,6 +25,15 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
+      # Supabase Postgres — set in the Render dashboard (never committed).
+      # DB_URL example:
+      #   jdbc:postgresql://db.<project-ref>.supabase.co:5432/postgres?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
 
   - type: web
     name: frenchcoach-web

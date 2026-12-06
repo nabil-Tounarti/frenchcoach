@@ -5,10 +5,13 @@ spring:
   application:
     name: french-coach
   datasource:
-    url: jdbc:h2:file:./data/frenchcoach;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1
-    driver-class-name: org.h2.Driver
-    username: sa
-    password: ""
+    # Defaults to local H2 (./data/frenchcoach). On Render, set DB_URL /
+    # DB_USERNAME / DB_PASSWORD to a Postgres connection (e.g. Supabase):
+    #   DB_URL=jdbc:postgresql://db.<ref>.supabase.co:5432/postgres?sslmode=require
+    url: ${DB_URL:jdbc:h2:file:./data/frenchcoach;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
   jpa:
     hibernate:
       ddl-auto: update
