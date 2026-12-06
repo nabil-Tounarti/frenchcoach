@@ -26,8 +26,10 @@ services:
       - key: GROQ_API_KEY
         sync: false
       # Supabase Postgres — set in the Render dashboard (never committed).
+      # Use the SESSION pooler (IPv4); the direct db.<ref>.supabase.co host is
+      # IPv6-only and unreachable from Render. Username = postgres.<project-ref>.
       # DB_URL example:
-      #   jdbc:postgresql://db.<project-ref>.supabase.co:5432/postgres?sslmode=require
+      #   jdbc:postgresql://aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require
       - key: DB_URL
         sync: false
       - key: DB_USERNAME
