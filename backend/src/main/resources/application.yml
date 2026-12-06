@@ -9,7 +9,6 @@ spring:
     # DB_USERNAME / DB_PASSWORD to a Postgres connection (e.g. Supabase):
     #   DB_URL=jdbc:postgresql://db.<ref>.supabase.co:5432/postgres?sslmode=require
     url: ${DB_URL:jdbc:h2:file:./data/frenchcoach;AUTO_SERVER=TRUE;DB_CLOSE_DELAY=-1}
-    driver-class-name: ${DB_DRIVER:org.h2.Driver}
     username: ${DB_USERNAME:sa}
     password: ${DB_PASSWORD:}
   jpa:
