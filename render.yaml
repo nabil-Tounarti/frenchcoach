@@ -1,0 +1,35 @@
+# Render Blueprint — French Coach app only (no monitoring stack).
+#
+# Deploy: Render Dashboard → New → Blueprint → connect this repo.
+# Render reads this file and creates the two services below.
+#
+# - `frenchcoach-web` (nginx) proxies /api to `frenchcoach-api` over
+#   Render's private network, so the browser stays same-origin and no
+#   CORS configuration is required.
+# - Set GEMINI_API_KEY / GROQ_API_KEY when Render prompts (sync: false =
+#   entered in the dashboard, never committed).
+# - `plan: free` spins down after ~15 min of inactivity (first request
+#   after idle takes ~30 s). Change both to `starter` (~$7/mo each) for
+#   always-on instances.
+
+services:
+  - type: web
+    name: frenchcoach-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/today
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+  - type: web
+    name: frenchcoach-web
+    runtime: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    plan: free
+    healthCheckPath: /

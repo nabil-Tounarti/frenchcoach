@@ -1,0 +1,32 @@
+# Local test of the Render deployment setup.
+#
+#   docker compose up --build
+#
+# Then open http://localhost:8080 — nginx serves the Angular app and
+# proxies /api to the backend over the compose network (same-origin,
+# no CORS). This mirrors render.yaml: frenchcoach-web + frenchcoach-api.
+#
+# LLM keys are read from your shell environment or a .env file:
+#   GEMINI_API_KEY=... GROQ_API_KEY=... docker compose up --build
+# or put them in .env next to this file (already gitignored).
+
+services:
+  frenchcoach-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    # Not published to the host — only reachable via frenchcoach-web.
+    restart: unless-stopped
+
+  frenchcoach-web:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    depends_on:
+      - frenchcoach-api
+    restart: unless-stopped
