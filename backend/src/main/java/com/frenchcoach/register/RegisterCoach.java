@@ -47,10 +47,19 @@ public class RegisterCoach {
         var generated = llmFeedback(exercise, register, text);
         if (generated.isPresent()) {
             RegisterFeedbackDto dto = generated.get();
+            List<CorrectionDto> corrections = new ArrayList<>(
+                    dto.corrections() == null ? List.of() : dto.corrections());
+            for (CorrectionDto local : corrector.analyze(text, "SOUTENU".equals(register)).corrections()) {
+                boolean covered = corrections.stream().anyMatch(existing ->
+                        overlaps(existing.original(), local.original()));
+                if (!covered) {
+                    corrections.add(local);
+                }
+            }
             return new RegisterFeedbackDto(
                     Math.max(0, Math.min(100, dto.score())),
                     dto.feedback() == null ? "Voici ton retour." : dto.feedback(),
-                    dto.corrections() == null ? List.of() : dto.corrections(),
+                    corrections,
                     dto.modelAnswer() == null || dto.modelAnswer().isBlank() ? modelAnswer : dto.modelAnswer()
             );
         }
@@ -137,6 +146,15 @@ public class RegisterCoach {
                 + String.join(" ", advice);
 
         return new RegisterFeedbackDto(score, feedback, analysis.corrections(), modelAnswer);
+    }
+
+    private boolean overlaps(String left, String right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        String a = left.strip().toLowerCase(Locale.FRENCH);
+        String b = right.strip().toLowerCase(Locale.FRENCH);
+        return !a.isEmpty() && !b.isEmpty() && (a.contains(b) || b.contains(a));
     }
 
     private List<String> markersFor(String register) {

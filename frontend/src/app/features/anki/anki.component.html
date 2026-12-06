@@ -1,5 +1,5 @@
 <app-page-header eyebrow="Révisions" title="Mémoire longue"
-  subtitle="Un système SM-2 inspiré d'Anki : chaque erreur et chaque mot utile revient au bon moment.">
+  subtitle="Anki est le service central : les erreurs du chat, de l'écriture et des registres arrivent ici. Tu choisis ce qui entre dans le deck, avec définition, explication, exemple et synonymes.">
   <button class="btn" type="button" (click)="toggleCreate()">
     <app-icon name="plus" [size]="15" /> Nouvelle carte
   </button>
@@ -41,6 +41,12 @@
     <app-icon name="play" [size]="15" /> Réviser
     @if (remaining() > 0) {
     <span class="badge">{{ remaining() }}</span>
+    }
+  </button>
+  <button type="button" [class.active]="tab() === 'inbox'" (click)="setTab('inbox')">
+    <app-icon name="pen" [size]="15" /> Erreurs à trier
+    @if (pendingInbox() > 0) {
+    <span class="badge">{{ pendingInbox() }}</span>
     }
   </button>
   <button type="button" [class.active]="tab() === 'library'" (click)="setTab('library')">
@@ -138,6 +144,73 @@
   </div>
 </section>
 }
+} @else if (tab() === 'inbox') {
+<section class="library card fade-up">
+  <header class="library-head">
+    <div>
+      <h3 class="section-title"><app-icon name="pen" [size]="17" /> Erreurs reçues des autres modules</h3>
+      <p class="muted small">
+        Rien n'entre automatiquement dans ton deck. Ajoute une erreur : Anki construit la carte complète
+        (correction, explication en français, exemple, synonymes).
+      </p>
+    </div>
+    <button class="btn btn-ghost btn-sm" type="button" (click)="loadInbox()">
+      <app-icon name="refresh" [size]="14" /> Rafraîchir
+    </button>
+  </header>
+
+  @if (inboxLoading()) {
+  <div class="library-list">
+    @for (n of [1, 2, 3]; track n) {
+    <div class="lib-row">
+      <div class="skeleton" style="height: 14px; width: 30%"></div>
+      <div class="skeleton" style="height: 12px; width: 50%; margin-top: 8px"></div>
+    </div>
+    }
+  </div>
+  } @else {
+  <div class="library-list">
+    @for (entry of inbox(); track entry.id) {
+    <article class="lib-row inbox-row">
+      <div class="lib-main">
+        <div class="lib-top">
+          <span class="tag">{{ sourceLabel(entry.source) }}</span>
+          @if (entry.type) {
+          <span class="tag">{{ entry.type }}</span>
+          }
+          <span class="due">{{ entry.errorDay }}</span>
+        </div>
+        <p class="inbox-diff">
+          <span class="wrong">{{ entry.original }}</span>
+          <app-icon name="arrow" [size]="13" />
+          <span class="right">{{ entry.corrected }}</span>
+        </p>
+        @if (entry.explanation) {
+        <p class="explanation">{{ entry.explanation }}</p>
+        }
+        @if (entry.context) {
+        <p class="example">Contexte : {{ entry.context }}</p>
+        }
+      </div>
+      <div class="inbox-actions">
+        <button class="btn btn-primary btn-sm" type="button" [disabled]="busy()" (click)="addInboxEntry(entry)">
+          <app-icon name="plus" [size]="14" /> Créer la carte
+        </button>
+        <button class="btn btn-ghost btn-sm" type="button" [disabled]="busy()" (click)="dismissInboxEntry(entry)">
+          Écarter
+        </button>
+      </div>
+    </article>
+    } @empty {
+    <div class="empty">
+      <div class="empty-icon"><app-icon name="check" [size]="22" /></div>
+      <strong>Aucune erreur en attente</strong>
+      <p class="small">Les corrections du chat, de l'écriture et des registres apparaîtront ici.</p>
+    </div>
+    }
+  </div>
+  }
+</section>
 } @else {
 @if (createOpen()) {
 <section class="card card-pad create-card fade-up">
@@ -159,9 +232,19 @@
         (input)="draftBack.set($any($event.target).value)" />
     </div>
     <div class="field">
+      <label for="explanation">Explication en français (optionnel)</label>
+      <input id="explanation" class="input" placeholder="Nuance, registre, piège, quand l'utiliser" [value]="draftExplanation()"
+        (input)="draftExplanation.set($any($event.target).value)" />
+    </div>
+    <div class="field">
       <label for="example">Exemple (optionnel)</label>
       <input id="example" class="input" placeholder="Une phrase qui l'illustre" [value]="draftExample()"
         (input)="draftExample.set($any($event.target).value)" />
+    </div>
+    <div class="field">
+      <label for="synonyms">Synonymes (séparés par des virgules)</label>
+      <input id="synonyms" class="input" placeholder="mot proche, expression équivalente" [value]="draftSynonyms()"
+        (input)="draftSynonyms.set($any($event.target).value)" />
     </div>
     <div class="field">
       <label for="tags">Étiquettes (séparées par des virgules)</label>

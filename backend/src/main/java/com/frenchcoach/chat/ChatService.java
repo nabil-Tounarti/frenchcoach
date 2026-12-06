@@ -4,6 +4,7 @@ import com.frenchcoach.anki.ErrorInboxService;
 import com.frenchcoach.common.DayService;
 import com.frenchcoach.common.JsonStore;
 import com.frenchcoach.common.SingleFlight;
+import com.frenchcoach.common.correction.FrenchCorrector;
 import com.frenchcoach.common.model.CorrectionDto;
 import com.frenchcoach.common.model.VocabularyDto;
 import com.frenchcoach.llm.LlmJsonService;
@@ -15,7 +16,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 public class ChatService {
@@ -25,6 +28,17 @@ public class ChatService {
     private static final String USER = "USER";
     private static final String ASSISTANT = "ASSISTANT";
 
+    private static final List<String> FALLBACK_REPLIES = List.of(
+            "Ah ouais, je vois ce que tu veux dire. Et toi, tu en penses quoi, honnêtement ?",
+            "Franchement, ça me parle. Qu'est-ce qui t'a marqué là-dedans ?",
+            "C'est clair. Et autour de toi, les gens en parlent comment ?",
+            "Pas faux. Tu aurais un exemple concret à me raconter ?",
+            "Ha, intéressant. Et si tu devais convaincre quelqu'un qui pense le contraire, tu lui dirais quoi ?",
+            "Je vois. Ça change quoi dans ton quotidien, concrètement ?",
+            "Bonne question. Perso, j'ai l'impression que ça dépend des gens. Et toi ?",
+            "Ok, je te suis. Raconte-moi la dernière fois où tu as vu ça."
+    );
+
     private final ChatMessageRepository repository;
     private final ThemeService themes;
     private final LlmJsonService llm;
@@ -32,6 +46,7 @@ public class ChatService {
     private final ErrorInboxService errorInbox;
     private final DayService days;
     private final ChatPrompt chatPrompt;
+    private final FrenchCorrector corrector;
 
     public ChatService(ChatMessageRepository repository,
                        ThemeService themes,
@@ -39,7 +54,8 @@ public class ChatService {
                        JsonStore json,
                        ErrorInboxService errorInbox,
                        DayService days,
-                       ChatPrompt chatPrompt) {
+                       ChatPrompt chatPrompt,
+                       FrenchCorrector corrector) {
         this.repository = repository;
         this.themes = themes;
         this.llm = llm;
@@ -47,6 +63,7 @@ public class ChatService {
         this.errorInbox = errorInbox;
         this.days = days;
         this.chatPrompt = chatPrompt;
+        this.corrector = corrector;
     }
 
     @SingleFlight
@@ -142,14 +159,27 @@ public class ChatService {
         var generated = llm.complete(system, user, CoachPayload.class, true);
         if (generated.isPresent() && generated.get().reply() != null && !generated.get().reply().isBlank()) {
             CoachPayload payload = generated.get();
-            List<CorrectionDto> corrections = payload.corrections() == null ? List.of() : payload.corrections();
+            List<CorrectionDto> corrections = new ArrayList<>(
+                    payload.corrections() == null ? List.of() : payload.corrections());
+            // The LLM sometimes ignores small accents/apostrophes. Add the
+            // deterministic catches that it did not already cover.
+            for (CorrectionDto local : corrector.analyze(content, false).corrections()) {
+                boolean covered = corrections.stream().anyMatch(existing ->
+                        overlaps(existing.original(), local.original()));
+                if (!covered) {
+                    corrections.add(local);
+                }
+            }
             List<VocabularyDto> vocabulary = payload.vocabulary() == null ? List.of() : payload.vocabulary();
-            return new CoachReply(payload.reply().strip(), corrections, vocabulary);
+            return new CoachReply(plainText(payload.reply()), corrections, vocabulary);
         }
 
-        // No fallback - throw exception so user knows LLM is not working
-        log.error("LLM failed to generate chat response. Check GEMINI_API_KEY configuration.");
-        throw new RuntimeException("Le coach IA n'est pas disponible. Vérifiez la configuration de l'API.");
+        // Offline mode: keep the conversation going with a natural friend-like
+        // reply and rule-based corrections, so the app stays usable without a key.
+        log.warn("LLM unavailable for chat; using local fallback reply.");
+        FrenchCorrector.Analysis analysis = corrector.analyze(content, false);
+        String reply = FALLBACK_REPLIES.get(Math.floorMod(history.size(), FALLBACK_REPLIES.size()));
+        return new CoachReply(reply, analysis.corrections(), List.of());
     }
 
     private ChatMessage greeting(LocalDate day) {
@@ -175,6 +205,35 @@ public class ChatService {
                 json.readList(message.getVocabularyJson(), VocabularyDto.class),
                 message.getCreatedAt()
         );
+    }
+
+    /**
+     * LLMs sometimes slip Markdown into a supposedly casual chat reply. Strip it
+     * so the bubble always reads like a text message, never like a document.
+     */
+    private String plainText(String reply) {
+        if (reply == null) {
+            return "";
+        }
+        return reply
+                .replaceAll("\\*\\*(.+?)\\*\\*", "$1")
+                .replaceAll("__(.+?)__", "$1")
+                .replaceAll("(?m)^#{1,6}\\s*", "")
+                .replaceAll("\\*(\\S(?:.*?\\S)?)\\*", "$1")
+                .replaceAll("_(\\S(?:.*?\\S)?)_", "$1")
+                .replaceAll("`([^`]+)`", "$1")
+                .replaceAll("(?m)^\\s*[-*]\\s+", "")
+                .replaceAll("\\[([^\\]]+)]\\([^)]*\\)", "$1")
+                .strip();
+    }
+
+    private boolean overlaps(String left, String right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        String a = left.strip().toLowerCase(Locale.FRENCH);
+        String b = right.strip().toLowerCase(Locale.FRENCH);
+        return !a.isEmpty() && !b.isEmpty() && (a.contains(b) || b.contains(a));
     }
 
     private String truncate(String value, int max) {

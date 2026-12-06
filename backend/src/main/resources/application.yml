@@ -55,6 +55,32 @@ app:
       - https://www.lemonde.fr/rss/une.xml
       - https://www.lemonde.fr/rss/en_continu.xml
 
+management:
+  server:
+    # Actuator endpoints live on a dedicated port so they are not exposed
+    # on the public application port. Point your firewall / reverse proxy
+    # accordingly (only Prometheus/Grafana should reach this port).
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+    prometheus:
+      enabled: true
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5,0.95,0.99
+    tags:
+      application: ${spring.application.name}
+
 logging:
   level:
     com.frenchcoach: INFO

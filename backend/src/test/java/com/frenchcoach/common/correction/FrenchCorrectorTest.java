@@ -1,5 +1,6 @@
 package com.frenchcoach.common.correction;
 
+import com.frenchcoach.common.model.CorrectionDto;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -30,6 +31,18 @@ class FrenchCorrectorTest {
 
         assertThat(corrector.analyze(text, false).corrections()).isEmpty();
         assertThat(corrector.analyze(text, true).corrections()).hasSize(2);
+    }
+
+    @Test
+    void fixesPluralAgreementAndAccentsWithExpandedGroups() {
+        FrenchCorrector.Analysis analysis = corrector.analyze(
+                "les jeune ne lise plus les journaux ils preferent les reseaux sociaux");
+
+        assertThat(analysis.correctedText())
+                .isEqualTo("les jeunes ne lisent plus les journaux ils préfèrent les réseaux sociaux");
+        assertThat(analysis.corrections())
+                .extracting(CorrectionDto::corrected)
+                .contains("les jeunes", "les jeunes ne lisent", "préfèrent", "réseaux");
     }
 
     @Test

@@ -285,7 +285,7 @@ export interface ErrorEntry {
   type?: string;
   status: 'PENDING' | 'ADDED' | 'DISMISSED';
   cardId?: number;
-  day: string;
+  errorDay: string;
   createdAt: string;
 }
 

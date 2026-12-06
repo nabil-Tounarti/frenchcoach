@@ -1,11 +1,13 @@
 package com.frenchcoach.anki;
 
 import com.frenchcoach.common.DayService;
+import com.frenchcoach.common.JsonStore;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Seeds a small deck of high-value B2→C2 cards on first launch so the
@@ -16,10 +18,12 @@ public class AnkiSeeder implements ApplicationRunner {
 
     private final AnkiCardRepository cards;
     private final DayService days;
+    private final JsonStore json;
 
-    public AnkiSeeder(AnkiCardRepository cards, DayService days) {
+    public AnkiSeeder(AnkiCardRepository cards, DayService days, JsonStore json) {
         this.cards = cards;
         this.days = days;
+        this.json = json;
     }
 
     private record Seed(String front, String back, String example, List<String> tags) {
@@ -79,6 +83,46 @@ public class AnkiSeeder implements ApplicationRunner {
                     List.of("proverbe", "soutenu"))
     );
 
+    private static final Map<String, String> EXPLANATIONS = Map.ofEntries(
+            Map.entry("Je suis allé ___ marché.", "À + le se contracte obligatoirement en « au » : aller au marché."),
+            Map.entry("Il faut que je ___ (faire) attention.", "« Il faut que » exige le subjonctif : que je fasse."),
+            Map.entry("Bien qu'il ___ (pleuvoir), nous sommes sortis.", "« Bien que » exige le subjonctif : qu'il pleuve."),
+            Map.entry("Je doute qu'elle ___ (venir) ce soir.", "Le doute entraîne le subjonctif : qu'elle vienne."),
+            Map.entry("Si j'___ (avoir) le temps, je viendrais.", "Après « si » conditionnel, on emploie l'imparfait, jamais le conditionnel."),
+            Map.entry("Elle s'est ___ (rendre) compte de son erreur.", "« Se rendre compte » : le participe reste invariable (rendu compte)."),
+            Map.entry("Nous nous sommes ___ (parler) hier soir.", "« Se parler » : le pronom est indirect, le participe ne s'accorde pas (parlé)."),
+            Map.entry("Ces livres, je les ai ___ (lire) en une semaine.", "Avec « avoir », le participe s'accorde avec le COD placé avant : les ai lus."),
+            Map.entry("___ que je sache, il n'est pas encore parti.", "Locution figée au subjonctif : autant que je sache."),
+            Map.entry("Il a ___ (résoudre) le problème en cinq minutes.", "Participe passé de « résoudre » : résolu."),
+            Map.entry("Je me suis ___ (apercevoir) de mon erreur.", "« S'apercevoir de » : le pronom est indirect, pas d'accord (aperçu)."),
+            Map.entry("Elle est ___ (naître) en 1990.", "Avec « être », le participe s'accorde avec le sujet : elle est née."),
+            Map.entry("Nous avons ___ (craindre) le pire.", "Participe passé de « craindre » : craint."),
+            Map.entry("Il ne pense pas qu'il ___ (avoir) raison.", "La négation d'opinion entraîne le subjonctif : qu'il ait raison."),
+            Map.entry("Après qu'il ___ (partir), tout a changé.", "« Après que » se construit avec l'indicatif : après qu'il est parti."),
+            Map.entry("___ le mauvais temps, nous sommes sortis.", "« Malgré » est suivi d'un nom ; « bien que » d'un verbe."),
+            Map.entry("Mettre les points sur les i", "Clarifier les choses fermement, sans laisser d'ambiguïté."),
+            Map.entry("Avoir le cafard", "Être triste, déprimé, sans enthousiasme."),
+            Map.entry("Tomber dans les pommes", "S'évanouir, perdre connaissance."),
+            Map.entry("Coûter les yeux de la tête", "Coûter extrêmement cher."),
+            Map.entry("Rester de marbre", "Ne montrer aucune émotion, rester impassible."),
+            Map.entry("Faire chou blanc", "Échouer, ne rien obtenir dans une tentative."),
+            Map.entry("Mettre de l'eau dans son vin", "Modérer ses exigences, accepter des concessions."),
+            Map.entry("En avoir marre", "En avoir assez ; expression familière à éviter à l'écrit soutenu."),
+            Map.entry("Il n'y a pas de fumée sans feu", "Toute rumeur a un fond de vérité.")
+    );
+
+    private static final Map<String, List<String>> SYNONYMS = Map.ofEntries(
+            Map.entry("Mettre les points sur les i", List.of("clarifier", "mettre les choses au clair", "recadrer")),
+            Map.entry("Avoir le cafard", List.of("avoir le blues", "être déprimé", "broyer du noir")),
+            Map.entry("Tomber dans les pommes", List.of("s'évanouir", "perdre connaissance", "tomber en pâmoison")),
+            Map.entry("Coûter les yeux de la tête", List.of("coûter une fortune", "être hors de prix", "coûter très cher")),
+            Map.entry("Rester de marbre", List.of("rester impassible", "ne pas broncher", "garder son sang-froid")),
+            Map.entry("Faire chou blanc", List.of("échouer", "rentrer bredouille", "ne rien obtenir")),
+            Map.entry("Mettre de l'eau dans son vin", List.of("faire des concessions", "modérer ses exigences", "assouplir sa position")),
+            Map.entry("En avoir marre", List.of("en avoir assez", "être saturé", "en avoir plein le dos")),
+            Map.entry("Il n'y a pas de fumée sans feu", List.of("il y a toujours un fond de vérité", "toute rumeur a une origine"))
+    );
+
     @Override
     public void run(ApplicationArguments args) {
         if (cards.count() > 0) {
@@ -88,6 +132,8 @@ public class AnkiSeeder implements ApplicationRunner {
             AnkiCard card = new AnkiCard();
             card.setFront(seed.front());
             card.setBack(seed.back());
+            card.setExplanation(EXPLANATIONS.getOrDefault(seed.front(), seed.back()));
+            card.setSynonyms(json.write(SYNONYMS.getOrDefault(seed.front(), List.of())));
             card.setExample(seed.example());
             card.setTags(String.join(",", seed.tags()));
             card.setSource("SEED");

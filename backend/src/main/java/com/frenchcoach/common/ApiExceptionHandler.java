@@ -20,16 +20,21 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(NotFoundException.class)
     public ResponseEntity<Map<String, Object>> notFound(NotFoundException e) {
+        log.warn("Not found: {}", e.getMessage());
         return build(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<Map<String, Object>> badRequest(BadRequestException e) {
+        log.warn("Bad request: {}", e.getMessage());
         return build(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException e) {
+        log.warn("Validation failed: {}", e.getBindingResult().getFieldErrors().stream()
+                .map(f -> f.getField() + "=" + f.getDefaultMessage())
+                .reduce((a, b) -> a + ", " + b).orElse(""));
         Map<String, String> fields = new LinkedHashMap<>();
         for (FieldError error : e.getBindingResult().getFieldErrors()) {
             fields.put(error.getField(), error.getDefaultMessage());

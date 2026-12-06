@@ -75,7 +75,99 @@ public class FrenchCorrector {
                     true),
             rule("\\bça\\b", "cela", "registre",
                     "Dans un registre soutenu, « cela » remplace « ça ».",
-                    true)
+                    true),
+            rule("\\bles\\s+jeune\\b", "les jeunes", "grammaire",
+                    "« Jeune » s'accorde au pluriel après « les » : les jeunes."),
+            rule("\\bles\\s+seul\\b", "les seuls", "grammaire",
+                    "« Seul » s'accorde au pluriel après « les » : les seuls."),
+            rule("\\bles\\s+grand\\b", "les grands", "grammaire",
+                    "« Grand » s'accorde au pluriel après « les » : les grands."),
+            rule("\\bles\\s+petit\\b", "les petits", "grammaire",
+                    "« Petit » s'accorde au pluriel après « les » : les petits."),
+            rule("\\bles\\s+premier\\b", "les premiers", "grammaire",
+                    "« Premier » s'accorde au pluriel après « les » : les premiers."),
+            rule("\\bles\\s+dernier\\b", "les derniers", "grammaire",
+                    "« Dernier » s'accorde au pluriel après « les » : les derniers."),
+            rule("\\b(ils|elles|les\\s+[\\p{L}]+s(?:\\s+[\\p{L}]+){0,4})\\s+ne\\s+verifie\\b",
+                    "$1 ne vérifient", "grammaire",
+                    "Avec un sujet pluriel, le verbe se conjugue au pluriel et « vérifient » prend un accent aigu."),
+            rule("\\b(ils|elles)\\s+verifie\\b",
+                    "$1 vérifient", "grammaire",
+                    "Avec « ils » ou « elles », on écrit « vérifient »."),
+            rule("\\b(ils|elles|les\\s+[\\p{L}]+s(?:\\s+[\\p{L}]+){0,4})\\s+ne\\s+(lise|mange|parle|regarde|pense|aime|travaille|joue|cherche|verifie|vérifie)\\b",
+                    "$1 ne $2nt", "grammaire",
+                    "Avec un sujet pluriel, le verbe se conjugue au pluriel : ils ne lisent pas."),
+            rule("\\b(ils|elles)\\s+(lise|mange|parle|regarde|pense|aime|travaille|joue|cherche|verifie|vérifie)\\b",
+                    "$1 $2nt", "grammaire",
+                    "Avec « ils » ou « elles », le verbe se termine par -ent : ils lisent."),
+            rule("\\bc est\\b", "c'est", "orthographe",
+                    "On écrit « c'est » avec une apostrophe."),
+            rule("\\bce est\\b", "c'est", "orthographe",
+                    "On écrit « c'est » avec une apostrophe."),
+            rule("\\bc etait\\b", "c'était", "orthographe",
+                    "On écrit « c'était » avec une apostrophe."),
+            rule("\\bje ai\\b", "j'ai", "orthographe",
+                    "On écrit « j'ai » avec une apostrophe."),
+            rule("\\bj ai\\b", "j'ai", "orthographe",
+                    "On écrit « j'ai » avec une apostrophe."),
+            rule("\\bje aime\\b", "j'aime", "orthographe",
+                    "On écrit « j'aime » avec une apostrophe."),
+            rule("\\bje espere\\b", "j'espère", "orthographe",
+                    "On écrit « j'espère » avec une apostrophe."),
+            rule("\\bfair attention\\b", "faire attention", "orthographe",
+                    "L'infinitif est « faire » : faire attention."),
+            rule("\\bfair partie\\b", "faire partie", "orthographe",
+                    "L'infinitif est « faire » : faire partie."),
+            rule("\\bverifie\\b", "vérifie", "orthographe",
+                    "« Vérifie » prend un accent aigu."),
+            rule("\\bverifient\\b", "vérifient", "orthographe",
+                    "« Vérifient » prend un accent aigu."),
+            rule("\\bverifier\\b", "vérifier", "orthographe",
+                    "« Vérifier » prend un accent aigu."),
+            rule("\\bpreferent\\b", "préfèrent", "orthographe",
+                    "« Préfèrent » prend un accent aigu puis un accent grave."),
+            rule("\\bprefere\\b", "préfère", "orthographe",
+                    "« Préfère » prend un accent aigu puis un accent grave."),
+            rule("\\breseaux\\b", "réseaux", "orthographe",
+                    "« Réseaux » prend un accent aigu."),
+            rule("\\breseau\\b", "réseau", "orthographe",
+                    "« Réseau » prend un accent aigu."),
+            rule("\\binteressant(e?s?)\\b", "intéressant$1", "orthographe",
+                    "« Intéressant » prend un accent aigu."),
+            rule("\\bdevelopper\\b", "développer", "orthographe",
+                    "« Développer » prend un accent aigu."),
+            rule("\\bdeveloppement\\b", "développement", "orthographe",
+                    "« Développement » prend un accent aigu."),
+            rule("\\beconomie\\b", "économie", "orthographe",
+                    "« Économie » prend un accent aigu."),
+            rule("\\bsociete\\b", "société", "orthographe",
+                    "« Société » prend un accent aigu."),
+            rule("\\bprobleme\\b", "problème", "orthographe",
+                    "« Problème » prend un accent grave."),
+            rule("\\bexperience\\b", "expérience", "orthographe",
+                    "« Expérience » prend un accent aigu."),
+            rule("\\binteret\\b", "intérêt", "orthographe",
+                    "« Intérêt » prend un accent aigu et un accent circonflexe."),
+            rule("\\bactualite\\b", "actualité", "orthographe",
+                    "« Actualité » prend un accent aigu."),
+            rule("\\bverite\\b", "vérité", "orthographe",
+                    "« Vérité » prend un accent aigu."),
+            rule("\\bapres\\b", "après", "orthographe",
+                    "« Après » prend un accent grave."),
+            rule("\\bdeja\\b", "déjà", "orthographe",
+                    "« Déjà » prend un accent aigu et un accent grave."),
+            rule("\\bmeme\\b", "même", "orthographe",
+                    "« Même » prend un accent circonflexe."),
+            rule("\\becole\\b", "école", "orthographe",
+                    "« École » prend un accent aigu."),
+            rule("\\bsecurite\\b", "sécurité", "orthographe",
+                    "« Sécurité » prend un accent aigu."),
+            rule("\\bqualite\\b", "qualité", "orthographe",
+                    "« Qualité » prend un accent aigu."),
+            rule("\\bbeacoup\\b", "beaucoup", "orthographe",
+                    "On écrit « beaucoup »."),
+            rule("\\bbeaucoup de des\\b", "beaucoup de", "grammaire",
+                    "Après « beaucoup de », on ne répète pas « des ».")
     );
 
     private static Rule rule(String regex, String replacement, String type, String explanation) {
@@ -114,12 +206,26 @@ public class FrenchCorrector {
             }
             corrected = rule.pattern().matcher(corrected).replaceAll(rule.replacement());
             for (String original : found) {
-                String key = original.toLowerCase() + "->" + rule.replacement().toLowerCase();
+                // Expand group references ($1, $2…) against the matched extract so
+                // the learner sees the real correction, not the replacement pattern.
+                String fixed = rule.pattern().matcher(original).replaceAll(rule.replacement());
+                String key = original.toLowerCase() + "->" + fixed.toLowerCase();
                 if (seen.add(key)) {
-                    corrections.add(new CorrectionDto(original, rule.replacement(), rule.type(), rule.explanation()));
+                    corrections.add(new CorrectionDto(original, fixed, rule.type(), rule.explanation()));
                 }
             }
         }
-        return new Analysis(corrected, corrections);
+        // A later rule can "re-correct" a word inside an earlier correction
+        // (e.g. agreement first, then accents). Keep the richer, earlier entry.
+        List<CorrectionDto> filtered = new ArrayList<>();
+        for (CorrectionDto correction : corrections) {
+            String original = correction.original().toLowerCase();
+            boolean coveredByPrevious = filtered.stream()
+                    .anyMatch(previous -> previous.corrected().toLowerCase().contains(original));
+            if (!coveredByPrevious) {
+                filtered.add(correction);
+            }
+        }
+        return new Analysis(corrected, filtered);
     }
 }

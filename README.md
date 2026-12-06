@@ -100,7 +100,8 @@ The application will be available at:
 
 ### Chat
 - `GET /api/chat/today` - Get today's chat messages
-- `POST /api/chat/messages` - Send chat message
+- `POST /api/chat/messages` - Send chat message (returns corrections and the number of errors queued in Anki)
+- `POST /api/chat/restart` - Start a fresh conversation on the same weekly theme
 
 ### Writing
 - `GET /api/writing/today` - Get today's writing prompt
@@ -120,6 +121,10 @@ The application will be available at:
 - `POST /api/anki/cards` - Create new Anki card
 - `POST /api/anki/cards/{id}/review` - Review Anki card
 - `DELETE /api/anki/cards/{id}` - Delete Anki card
+- `POST /api/anki/quick-add` - Add a selected word/expression; the backend builds the full card
+- `GET /api/anki/inbox` - Errors reported by the chat, writing and register modules
+- `POST /api/anki/inbox/{id}/add` - Turn an inbox error into a complete Anki card
+- `DELETE /api/anki/inbox/{id}` - Dismiss an inbox error
 
 ## Configuration
 
@@ -193,6 +198,24 @@ mvn test
 cd frontend
 npm test
 ```
+
+## Monitoring & Observability
+
+A full observability stack (Prometheus, Grafana, Loki, Tempo, OpenTelemetry
+Collector) is included. See **[monitoring/README.md](monitoring/README.md)**
+for architecture, setup and query examples.
+
+Quick start:
+
+```bash
+docker compose -f docker-compose.monitoring.yml up -d   # Grafana → http://localhost:3000
+```
+
+Backend metrics are exposed on the dedicated management port **8081**
+(`/actuator/prometheus`), separate from the public app port 8080.
+Distributed tracing uses the OpenTelemetry Java agent — drop the jar in
+`backend/.otel/` or set `OTEL_JAVAAGENT` and `./run.sh` attaches it
+automatically.
 
 ## Project Structure
 

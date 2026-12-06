@@ -135,8 +135,19 @@ public class ErrorInboxService {
         repository.save(entry);
     }
 
+    /**
+     * Single words are shown as-is (spelling cards); longer extracts become a
+     * "fix this" prompt so the learner actively recalls the correction.
+     */
     private String frontFor(ErrorEntry entry) {
-        return TextUtil.truncate(entry.getOriginal() + " → " + entry.getCorrected(), 500);
+        String original = entry.getOriginal() == null ? "" : entry.getOriginal().strip();
+        if (original.isBlank()) {
+            return TextUtil.truncate(entry.getCorrected(), 500);
+        }
+        if (!original.contains(" ") && original.length() <= 60) {
+            return TextUtil.truncate(original, 500);
+        }
+        return TextUtil.truncate("Corrige : « " + original + " »", 500);
     }
 
     private boolean sameText(String left, String right) {

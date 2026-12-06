@@ -38,9 +38,39 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 log "Démarrage du backend sur http://localhost:$BACKEND_PORT"
+
+# Optional OpenTelemetry Java agent for distributed tracing.
+# Set OTEL_JAVAAGENT=/path/to/opentelemetry-javaagent.jar or drop the jar in
+# backend/.otel/. Traces are exported to OTEL_EXPORTER_OTLP_ENDPOINT (default
+# http://localhost:4318, the monitoring stack collector).
+OTEL_AGENT="${OTEL_JAVAAGENT:-$BACKEND/.otel/opentelemetry-javaagent.jar}"
+OTEL_JVM_ARGS=""
+OTEL_ENV_ARGS=""
+if [ -n "${OTEL_JAVAAGENT:-}" ] || [ -f "$OTEL_AGENT" ]; then
+  if [ ! -f "$OTEL_AGENT" ]; then
+    fail "OTEL_JAVAAGENT pointe vers un fichier inexistant : $OTEL_AGENT"
+  fi
+  OTEL_JVM_ARGS="-javaagent:$OTEL_AGENT"
+  OTEL_ENV_ARGS="-Dspring-boot.run.environment.OTEL_SERVICE_NAME=${OTEL_SERVICE_NAME:-french-coach} -Dspring-boot.run.environment.OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-http://localhost:4318}"
+  log "OpenTelemetry agent activé : $OTEL_AGENT"
+fi
+
+MVN_ARGS=(
+  -q spring-boot:run
+  "-Dspring-boot.run.arguments=--server.port=$BACKEND_PORT"
+)
+if [ -n "$OTEL_JVM_ARGS" ]; then
+  MVN_ARGS+=("-Dspring-boot.run.jvmArguments=$OTEL_JVM_ARGS")
+fi
+if [ -n "$OTEL_ENV_ARGS" ]; then
+  # shellcheck disable=SC2206
+  OTEL_ENV_ARR=($OTEL_ENV_ARGS)
+  MVN_ARGS+=("${OTEL_ENV_ARR[@]}")
+fi
+
 (
   cd "$BACKEND"
-  mvn -q spring-boot:run -Dspring-boot.run.arguments="--server.port=$BACKEND_PORT"
+  mvn "${MVN_ARGS[@]}"
 ) &
 BACKEND_PID=$!
 

@@ -25,7 +25,7 @@
     </div>
   </header>
 
-  <div class="messages scroll-thin" #scrollHost (mouseup)="onSelection()" (keyup)="onSelection()">
+  <div class="messages scroll-thin" #scrollHost (mouseup)="onSelection()" (keyup)="onSelection()" (touchend)="onSelection()">
     @if (loading()) {
     @for (n of [1, 2, 3]; track n) {
     <div class="bubble assistant skeleton-bubble">

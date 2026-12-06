@@ -332,3 +332,37 @@ time {
     padding: 16px 13px;
   }
 }
+
+.selection-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 16px;
+  background: var(--gold-soft);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.selection-bar strong {
+  color: var(--ink);
+}
+
+.selection-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.correction .btn,
+.vocab-item .btn {
+  margin-top: 6px;
+}
+
+@media (max-width: 640px) {
+  .selection-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

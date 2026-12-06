@@ -43,15 +43,18 @@ class FrenchCoachApplicationTests {
     }
 
     @Test
-    void chatMessageGetsACoachReply() throws Exception {
-        // This test requires LLM to be configured. Skip if not available.
-        // In test environment, LLM is not configured, so we expect a 500 error.
+    void chatMessageGetsACoachReplyEvenWithoutLlm() throws Exception {
+        // The app must stay usable without an API key: the local corrector and
+        // friend-like fallback replies take over.
         mockMvc.perform(post("/api/chat/messages")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"content":"Je vais à le marché pour acheter des légumes."}
                                 """))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.assistantMessage.content").isNotEmpty())
+                .andExpect(jsonPath("$.userMessage.corrections.length()").value(1))
+                .andExpect(jsonPath("$.pendingErrors").value(1));
     }
 
     @Test

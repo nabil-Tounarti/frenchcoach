@@ -18,6 +18,9 @@ data/
 *.trace.db
 *.lock.db
 
+# OpenTelemetry Java agent (downloaded locally)
+backend/.otel/
+
 # Logs & temp
 *.log
 logs/

@@ -1,0 +1,74 @@
+# OpenTelemetry Collector: receives OTLP traces/metrics/logs and fans them
+# out to Tempo (traces), Prometheus (metrics) and Loki (logs).
+#
+# - The Java backend sends traces here when the OTel Java agent is attached
+#   (OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318).
+# - The Angular frontend sends browser traces here via the dev proxy
+#   (/otel -> http://localhost:4318). CORS is enabled for the browser.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - "http://localhost:4200"
+            - "http://127.0.0.1:4200"
+          allowed_headers: ["*"]
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 512
+  # Drop health-check noise from traces.
+  filter/health:
+    traces:
+      span:
+        - 'attributes["http.target"] == "/actuator/health"'
+        - 'attributes["http.route"] == "/actuator/health"'
+        - 'attributes["url.path"] == "/actuator/health"'
+
+# Derives RED metrics (calls, latency histogram) from traces so Grafana can
+# chart trace volume and latency without a metrics backend per service.
+connectors:
+  spanmetrics:
+    histogram:
+      explicit:
+        buckets: [2ms, 4ms, 6ms, 8ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2.5s, 5s, 10s]
+    dimensions:
+      - name: http.route
+      - name: http.response.status_code
+      - name: http.request.method
+      - name: url.path
+    exemplars:
+      enabled: true
+    metrics_flush_interval: 15s
+
+exporters:
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: otel
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [filter/health, batch]
+      exporters: [spanmetrics, otlp/tempo]
+    metrics:
+      receivers: [otlp, spanmetrics]
+      processors: [batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/loki]

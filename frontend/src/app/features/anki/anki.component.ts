@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { CommonModule } from '@angular/common';
 import { CoachService } from '../../core/services/coach.service';
 import { errorMessage, ToastService } from '../../core/services/toast.service';
-import { AnkiCard, AnkiStats } from '../../core/models/models';
+import { AnkiCard, AnkiStats, ErrorEntry } from '../../core/models/models';
 import { PageHeaderComponent } from '../../shared/components/page-header.component';
 import { IconComponent } from '../../shared/components/icon.component';
 
-type Tab = 'review' | 'library';
+type Tab = 'review' | 'inbox' | 'library';
 
 interface Grade {
   quality: number;
@@ -39,6 +39,8 @@ export class AnkiComponent {
   protected readonly revealed = signal(false);
   protected readonly library = signal<AnkiCard[]>([]);
   protected readonly libraryLoading = signal(false);
+  protected readonly inbox = signal<ErrorEntry[]>([]);
+  protected readonly inboxLoading = signal(false);
 
   protected readonly search = signal('');
   protected readonly sourceFilter = signal('');
@@ -47,7 +49,9 @@ export class AnkiComponent {
   protected readonly createOpen = signal(false);
   protected readonly draftFront = signal('');
   protected readonly draftBack = signal('');
+  protected readonly draftExplanation = signal('');
   protected readonly draftExample = signal('');
+  protected readonly draftSynonyms = signal('');
   protected readonly draftTags = signal('');
   protected readonly creating = signal(false);
   protected readonly confirmDelete = signal<number | null>(null);
@@ -73,12 +77,14 @@ export class AnkiComponent {
     return this.library().filter((card) => {
       if (source && card.source !== source) return false;
       if (!needle) return true;
-      return [card.front, card.back, card.example ?? '', card.tags.join(' ')]
+      return [card.front, card.back, card.explanation ?? '', card.example ?? '', card.synonyms.join(' '), card.tags.join(' ')]
         .join(' ')
         .toLowerCase()
         .includes(needle);
     });
   });
+
+  protected readonly pendingInbox = computed(() => this.inbox().length);
 
   constructor() {
     void this.load();
@@ -97,7 +103,18 @@ export class AnkiComponent {
     } finally {
       this.loading.set(false);
     }
-    await this.loadLibrary();
+    await Promise.all([this.loadLibrary(), this.loadInbox()]);
+  }
+
+  protected async loadInbox(): Promise<void> {
+    this.inboxLoading.set(true);
+    try {
+      this.inbox.set(await this.coach.first(this.coach.ankiInbox()));
+    } catch (error) {
+      this.toast.error(errorMessage(error));
+    } finally {
+      this.inboxLoading.set(false);
+    }
   }
 
   protected async loadLibrary(): Promise<void> {
@@ -122,6 +139,35 @@ export class AnkiComponent {
     this.tab.set(tab);
     if (tab === 'library' && this.library().length === 0) {
       void this.loadLibrary();
+    }
+    if (tab === 'inbox') {
+      void this.loadInbox();
+    }
+  }
+
+  protected async addInboxEntry(entry: ErrorEntry): Promise<void> {
+    if (this.busy()) return;
+    this.busy.set(true);
+    try {
+      const response = await this.coach.first(this.coach.addFromInbox(entry.id));
+      this.inbox.update((entries) => entries.filter((item) => item.id !== entry.id));
+      this.library.update((cards) => [response.card, ...cards.filter((card) => card.id !== response.card.id)]);
+      this.stats.update((stats) => ({ ...stats, total: stats.total + 1, newToday: stats.newToday + 1 }));
+      this.toast.success(`Carte complète créée : ${response.card.front}`);
+    } catch (error) {
+      this.toast.error(errorMessage(error));
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected async dismissInboxEntry(entry: ErrorEntry): Promise<void> {
+    try {
+      await this.coach.first(this.coach.dismissInboxEntry(entry.id));
+      this.inbox.update((entries) => entries.filter((item) => item.id !== entry.id));
+      this.toast.info('Erreur écartée.');
+    } catch (error) {
+      this.toast.error(errorMessage(error));
     }
   }
 
@@ -199,11 +245,17 @@ export class AnkiComponent {
         .split(',')
         .map((tag) => tag.trim())
         .filter(Boolean);
+      const synonyms = this.draftSynonyms()
+        .split(',')
+        .map((synonym) => synonym.trim())
+        .filter(Boolean);
       const card = await this.coach.first(
         this.coach.createCard({
           front,
           back,
+          explanation: this.draftExplanation().trim() || undefined,
           example: this.draftExample().trim() || undefined,
+          synonyms,
           tags,
         }),
       );
@@ -211,7 +263,9 @@ export class AnkiComponent {
       this.stats.update((stats) => ({ ...stats, total: stats.total + 1, newToday: stats.newToday + 1 }));
       this.draftFront.set('');
       this.draftBack.set('');
+      this.draftExplanation.set('');
       this.draftExample.set('');
+      this.draftSynonyms.set('');
       this.draftTags.set('');
       this.createOpen.set(false);
       this.toast.success('Carte créée.');
@@ -244,6 +298,7 @@ export class AnkiComponent {
   protected sourceLabel(source: string): string {
     const labels: Record<string, string> = {
       THEME: 'Thème',
+      ERROR: 'Erreur',
       FLUENCY: 'Fluence',
       CHAT: 'Chat',
       WRITING: 'Écriture',
