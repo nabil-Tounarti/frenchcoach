@@ -25,6 +25,10 @@ server {
         # $host (frenchcoach-web.onrender.com) makes Render's edge route the
         # request back to this service -> infinite loop -> 508 Loop Detected.
         proxy_set_header Host $proxy_host;
+        # Drop the browser Origin header (empty value = header not sent).
+        # The browser is same-origin with this proxy, so forwarding Origin
+        # only makes the backend CORS filter reject the Render frontend URL.
+        proxy_set_header Origin "";
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
