@@ -4,8 +4,9 @@
 # Render reads this file and creates the two services below.
 #
 # - `frenchcoach-web` (nginx) proxies /api to `frenchcoach-api` over
-#   Render's private network, so the browser stays same-origin and no
-#   CORS configuration is required.
+#   Render's private network, so the browser stays same-origin. nginx
+#   still forwards the browser's Origin header, so the backend CORS
+#   whitelist must include the frontend URL (APP_CORSORIGINS below).
 # - Set GEMINI_API_KEY / GROQ_API_KEY when Render prompts (sync: false =
 #   entered in the dashboard, never committed).
 # - `plan: free` spins down after ~15 min of inactivity (first request
@@ -19,7 +20,7 @@ services:
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
     plan: free
-    healthCheckPath: /api/today
+    healthCheckPath: /health
     envVars:
       - key: GEMINI_API_KEY
         sync: false
@@ -36,6 +37,11 @@ services:
         sync: false
       - key: DB_PASSWORD
         sync: false
+      # Browser origin allowed to call the API (comma-separated).
+      # nginx forwards the Origin header, so the Render frontend URL
+      # must be whitelisted here.
+      - key: APP_CORSORIGINS
+        value: http://localhost:4200,https://frenchcoach-web.onrender.com
 
   - type: web
     name: frenchcoach-web
