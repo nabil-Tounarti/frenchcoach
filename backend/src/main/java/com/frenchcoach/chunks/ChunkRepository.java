@@ -10,6 +10,8 @@ public interface ChunkRepository extends JpaRepository<Chunk, Long> {
 
     List<Chunk> findByDayOrderByIdxAsc(LocalDate day);
 
+    long countByDay(LocalDate day);
+
     Optional<Chunk> findByDayAndIdx(LocalDate day, int idx);
 
     long countByDayAndAddedToAnkiTrue(LocalDate day);

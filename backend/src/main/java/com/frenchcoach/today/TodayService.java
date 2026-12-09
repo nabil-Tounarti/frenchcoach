@@ -96,7 +96,7 @@ public class TodayService {
                 submissions.isEmpty() ? 0 : 100));
 
         long addedChunks = chunks.countByDayAndAddedToAnkiTrue(day);
-        int totalChunks = Math.max(12, chunks.findByDayOrderByIdxAsc(day).size());
+        int totalChunks = (int) Math.max(12, chunks.countByDay(day));
         progress.add(new ProgressItemDto(
                 "chunks", "Chunks du jour", "/chunks",
                 addedChunks >= 3,
