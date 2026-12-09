@@ -14,6 +14,7 @@ import com.frenchcoach.writing.WritingFeedbackDto;
 import com.frenchcoach.writing.WritingSubmission;
 import com.frenchcoach.writing.WritingSubmissionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -57,6 +58,7 @@ public class TodayService {
         this.days = days;
     }
 
+    @Transactional(readOnly = true)
     public TodayDto today() {
         LocalDate day = days.today();
         AnkiStatsDto ankiStats = anki.stats(day);
